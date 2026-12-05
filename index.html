@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153d45">
+<title>Mapa de Estudos · TJSP · Escrevente</title>
+<link rel="icon" href="./marca.svg" type="image/svg+xml">
+<script src="./tema.js"></script>
+<link rel="stylesheet" href="./estilo.css">
+<script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js"></script><script defer src="./painel.js"></script>
+<script defer src="./edital.js"></script>
+</head>
+<body>
+<a class="skip" href="#checklist">Ir para a lista de estudo</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <div class="brand"><span class="brand-badge"><img src="./marca.svg" width="39" height="39" alt=""></span><span>Mapa de Estudos</span></div>
+    <fieldset class="theme-picker">
+      <legend class="sr">Tema de aparência</legend>
+      <label><input class="sr" type="radio" name="tema" value="claro" checked><span><i data-icon="sun"></i>Claro</span></label>
+      <label><input class="sr" type="radio" name="tema" value="escuro"><span><i data-icon="moon"></i>Escuro</span></label>
+    </fieldset>
+    <details class="pdf-menu" id="pdf-menu">
+      <summary class="source"><i data-icon="file"></i>Opções<i data-icon="down"></i></summary>
+      <div class="pdf-options">
+        <a id="current-pdf" href="./edital-tjsp-02-2026.pdf" target="_blank" rel="noopener">Edital atual<i data-icon="external"></i></a>
+        <a id="retificacao-pdf" href="./retificacao-tjsp-02-2026.pdf" target="_blank" rel="noopener">Retificação<i data-icon="external"></i></a>
+        <div class="option-help"><button id="update-pdf" type="button" aria-describedby="update-pdf-hint" aria-haspopup="dialog">Atualizar edital</button><small class="option-hint" id="update-pdf-hint">Use o edital completo com texto selecionável. Mudanças no formato exigem conferência antes da importação.</small></div>
+        <button id="backup-save" type="button">Salvar progresso localmente</button>
+        <button id="backup-restore" type="button">Restaurar progresso</button>
+        <div class="option-help"><button id="materials-open" type="button" aria-describedby="materials-open-hint">Upload de arquivos complementares</button><small class="option-hint" id="materials-open-hint">Para extrair texto ou resumir o conteúdo, pode ser necessário usar uma ferramenta de OCR ou IA.</small></div>
+      </div>
+    </details>
+  </div>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title"><div class="art"></div><div class="hero-copy"><div class="exam"><span></span><b id="exam-year">TJSP · Edital 02/2026</b></div><h1 id="title">Escrevente Técnico Judiciário</h1></div></section>
+<section class="stats" aria-label="Resumo do progresso">
+<div class="stat"><div class="stat-main"><span class="stat-icon mint"><i data-icon="chart"></i></span><div><div class="stat-label">Progresso geral</div><strong id="pct">0%</strong></div></div><div class="baseline"><span id="globalbar"></span></div></div>
+<div class="stat"><div class="stat-main"><span class="stat-icon blue"><i data-icon="checked"></i></span><div><div class="stat-label">Pontos concluídos</div><strong id="n-done">0</strong><span class="denom" id="n-total"></span></div></div></div>
+<a class="stat review-open" href="https://notebooklm.google.com/" target="_blank" rel="noopener">
+  <span class="stat-main"><span class="stat-icon sand"><i data-icon="review"></i></span><span>Revisar com IA</span></span>
+</a>
+<button class="stat review-open" id="summary-open"><span class="stat-main"><span class="stat-icon blue"><i data-icon="layers"></i></span>Resumos</span></button>
+</section>
+<dialog id="study-report"><h2>Resumos para revisão espaçada</h2>
+<p>Baixe os pontos estudados na semana, no mês ou nos últimos três meses.</p>
+<div id="summary-period"><button value="semanal">Semanal</button> <button value="mensal">Mensal</button> <button value="trimestral">Trimestral</button></div>
+<p id="summary-status" role="status"></p><a id="summary-download" hidden>Baixar resumo em TXT</a>
+<form method="dialog"><button>Fechar</button></form></dialog>
+<div class="layout">
+<aside class="side panel" aria-label="Seleção de matérias">
+<div class="sidehead"><i data-icon="layers"></i><h2>Matérias</h2></div>
+<nav id="side-list" aria-label="Matérias do programa"></nav><button type="button" id="performance-open" aria-controls="performance"><span class="bar-icon" aria-hidden="true"><i></i><i></i><i></i></span>Desempenho</button>
+</aside>
+<section id="performance" class="panel study" hidden aria-labelledby="performance-title"><h2 id="performance-title" tabindex="-1">Desempenho</h2>
+<div id="charts"></div></section>
+<section id="checklist" class="panel study" aria-labelledby="subject" tabindex="-1">
+<div class="study-head"><div class="subject-line"><div class="subject-icon" id="subject-icon"></div><div><div class="kicker" id="scope"></div><h2 id="subject"></h2></div></div>
+<div class="subject-progress"><span id="subject-count"></span><span id="subject-percent"></span></div><div class="baseline"><span id="subbar"></span></div></div>
+<div class="tools"><div id="filters" class="filters" role="group" aria-label="Filtrar pontos"><button type="button" data-filter="all" aria-pressed="true">Todos</button><button type="button" data-filter="todo" aria-pressed="false">Pendentes</button><button type="button" data-filter="done" aria-pressed="false">Concluídos</button></div>
+<label class="search"><i data-icon="search"></i><input id="find" type="search" placeholder="Buscar na matéria" aria-label="Buscar na matéria"></label></div>
+<div id="groups"></div>
+<div id="bibliografia"></div><section id="materials-list"></section>
+<div class="footnote"><span><i data-icon="save"></i><span id="saved">Progresso salvo neste navegador</span></span><a id="page-ref" target="_blank" rel="noopener"></a></div>
+</section></div>
+<dialog id="materials-dialog" aria-labelledby="materials-title"><h2 id="materials-title">Upload de arquivos complementares</h2>
+  <p class="dialog-hint">Para extrair texto ou resumir o conteúdo, pode ser necessário usar uma ferramenta de OCR ou IA.</p>
+<form id="materials-form"><label>Arquivos <input required type="file" multiple id="materials-files"></label>
+<fieldset id="materials-subjects"><legend>Vincular às matérias</legend></fieldset>
+<p id="materials-status" role="status"></p><button class="review-primary">Salvar arquivos</button>
+<button type="button" id="materials-close" class="review-secondary">Fechar</button></form></dialog>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <div class="review-heading"><h2 id="import-title">Atualizar edital</h2><button type="button" class="review-secondary" id="import-close">Fechar</button></div>
+  <p class="dialog-hint">Use o edital completo com texto selecionável. Mudanças no formato exigem conferência antes da importação.</p>
+  <p>Escolha o PDF de abertura para Escrevente Técnico Judiciário do TJSP. Os tópicos correspondentes mantêm suas marcações neste navegador.</p>
+  <label class="file-pick" for="new-pdf">Novo edital em PDF</label>
+  <input type="file" accept="application/pdf,.pdf" id="new-pdf">
+  <form id="year-form" hidden><label for="import-year">Ano do edital</label>
+    <input id="import-year" type="number" min="1900" max="2099" required>
+    <button class="review-primary" type="submit">Aplicar edital</button>
+  </form>
+  <p id="import-message" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="backup-export" aria-labelledby="backup-export-title">
+  <div class="review-heading"><h2 id="backup-export-title">Salvar progresso localmente</h2>
+    <form method="dialog"><button class="review-secondary">Fechar</button></form>
+  </div>
+  <p id="backup-export-status" role="status"></p>
+  <a id="backup-download" class="review-primary" download="mapa-tjsp-escrevente-progresso.json" hidden>Baixar arquivo JSON</a>
+  <details id="backup-fallback" hidden>
+    <summary>Se o download estiver bloqueado</summary>
+    <label for="backup-json">Copie o conteúdo e salve como mapa-tjsp-escrevente-progresso.json.</label>
+    <textarea id="backup-json" readonly rows="5"></textarea>
+  </details>
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="review-heading">
+    <h2 id="backup-title">Restaurar progresso</h2>
+    <form method="dialog"><button class="review-secondary">Fechar</button></form>
+  </div>
+  <p>Selecione o backup JSON. As marcações registradas no arquivo serão aplicadas ao mapa. Se você usava um edital importado, importe o PDF novamente para ver a grade correspondente.</p>
+  <label for="backup-file">Arquivo de backup</label>
+  <input id="backup-file" type="file" accept=".json,application/json">
+  <p id="backup-status" role="status"></p>
+</dialog>
+<noscript>Ative o JavaScript no navegador para usar o checklist.</noscript>
+<div class="sr" id="announce" role="status" aria-live="polite"></div>
+</main>
+<footer class="site-credit wrap">Desenvolvido por 3ºSG-FN EVANGELISTA</footer>
+</body></html>
