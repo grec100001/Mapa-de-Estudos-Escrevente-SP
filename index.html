@@ -53,12 +53,15 @@
 <div class="layout">
 <aside class="side panel" aria-label="Seleção de matérias">
 <div class="sidehead"><i data-icon="layers"></i><h2>Matérias</h2></div>
+<button type="button" class="side-toggle" id="subjects-toggle" aria-controls="subject-options" aria-expanded="false"><i data-icon="layers"></i>Matérias<i class="side-chevron" data-icon="down"></i></button>
+<div id="subject-options">
 <nav id="side-list" aria-label="Matérias do programa"></nav><button type="button" id="performance-open" aria-controls="performance"><span class="bar-icon" aria-hidden="true"><i></i><i></i><i></i></span>Desempenho</button>
+</div>
 </aside>
 <section id="performance" class="panel study" hidden aria-labelledby="performance-title"><h2 id="performance-title" tabindex="-1">Desempenho</h2>
 <div id="charts"></div></section>
 <section id="checklist" class="panel study" aria-labelledby="subject" tabindex="-1">
-<div class="study-head"><div class="subject-line"><div class="subject-icon" id="subject-icon"></div><div><div class="kicker" id="scope"></div><h2 id="subject"></h2></div></div>
+<div class="study-head"><div class="subject-line"><div class="subject-icon" id="subject-icon"></div><div><div class="kicker" id="scope"></div><h2 id="subject" tabindex="-1"></h2></div></div>
 <div class="subject-progress"><span id="subject-count"></span><span id="subject-percent"></span></div><div class="baseline"><span id="subbar"></span></div></div>
 <div class="tools"><div id="filters" class="filters" role="group" aria-label="Filtrar pontos"><button type="button" data-filter="all" aria-pressed="true">Todos</button><button type="button" data-filter="todo" aria-pressed="false">Pendentes</button><button type="button" data-filter="done" aria-pressed="false">Concluídos</button></div>
 <label class="search"><i data-icon="search"></i><input id="find" type="search" placeholder="Buscar na matéria" aria-label="Buscar na matéria"></label></div>
@@ -109,5 +112,5 @@
 <noscript>Ative o JavaScript no navegador para usar o checklist.</noscript>
 <div class="sr" id="announce" role="status" aria-live="polite"></div>
 </main>
-<footer class="site-credit wrap">Desenvolvido por 3ºSG-FN EVANGELISTA</footer>
+<footer class="site-credit wrap">Mapa de Estudos · TJSP · Escrevente · 2026 • Desenvolvido por Gabriel Richards Evangelista do Carmo</footer>
 </body></html>
