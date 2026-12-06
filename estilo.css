@@ -276,15 +276,15 @@
 .practice-fields.essay > div { display: grid; gap: .25rem; }
 .exam-grid td:last-child { width: 34%; }
 
-:where(.exam-grid, .duration-picker) input[type="number"]:not(:focus) {
+:where(.exam-grid, .practice-fields.essay) input[type="number"]:not(:focus) {
   appearance: textfield;
 }
-:where(.exam-grid, .duration-picker) input[type="number"]:not(:focus)::-webkit-inner-spin-button,
-:where(.exam-grid, .duration-picker) input[type="number"]:not(:focus)::-webkit-outer-spin-button {
+:where(.exam-grid, .practice-fields.essay) input[type="number"]:not(:focus)::-webkit-inner-spin-button,
+:where(.exam-grid, .practice-fields.essay) input[type="number"]:not(:focus)::-webkit-outer-spin-button {
   appearance: none;
   margin: 0;
 }
-:where(.exam-grid, .duration-picker) input[type="number"]:focus::-webkit-inner-spin-button {
+:where(.exam-grid, .practice-fields.essay) input[type="number"]:focus::-webkit-inner-spin-button {
   opacity: 1;
 }
 
