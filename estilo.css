@@ -301,11 +301,14 @@
 
 .option-help{position:relative}
 .option-help .option-hint{
-  display:none;position:absolute;z-index:1;inset-inline-end:0;top:100%;
+  display:none;position:absolute;z-index:1;top:0;left:calc(100% + 12px);pointer-events:none;
   box-sizing:border-box;width:16rem;max-width:100%;padding:.6rem .75rem;
   background:var(--paper);color:var(--ink);border:1px solid var(--line);
   border-radius:6px;box-shadow:0 5px 16px #0002;line-height:1.4;
 }
+.option-help[data-side="left"] .option-hint{left:auto;right:calc(100% + 12px)}
+.option-help[data-side="below"]{position:static}
+.option-help[data-side="below"] .option-hint{top:calc(100% + 6px);left:auto;right:0}
 @media(hover:hover){.option-help:hover .option-hint{display:block}}
 .option-help:focus-within .option-hint{display:block}
 .dialog-hint{margin:.6rem 0;color:var(--muted);font-size:.9rem}
