@@ -190,3 +190,19 @@ yearForm.addEventListener('submit',async event=>{
 });
 
 })();
+
+;(() => {
+  const menu = document.getElementById('pdf-menu');
+  if (!menu) return;
+  function positionHints() {
+    if (!menu.open) return;
+    const box = menu.querySelector('.pdf-options').getBoundingClientRect();
+    const needed = Math.min(box.width, 16 * parseFloat(getComputedStyle(document.documentElement).fontSize)) + 20;
+    const side = document.documentElement.clientWidth - box.right >= needed ? 'right'
+      : box.left >= needed ? 'left' : 'below';
+    for (const item of menu.querySelectorAll('.option-help')) item.dataset.side = side;
+  }
+  menu.addEventListener('toggle', positionHints);
+  window.addEventListener('resize', positionHints);
+  positionHints();
+})();
