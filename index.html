@@ -2,15 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js; connect-src 'self' https://inpgivqtczajzwblonfu.supabase.co; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153d45">
 <title>Mapa de Estudos · TJSP · Escrevente</title>
 <link rel="icon" href="./marca.svg" type="image/svg+xml">
 <script src="./tema.js"></script>
-<link rel="stylesheet" href="./estilo.css">
+<link rel="stylesheet" href="./estilo.css?v=conta1">
 <script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js"></script><script defer src="./painel.js"></script>
 <script defer src="./edital.js"></script>
+<script defer src="./conta.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#checklist">Ir para a lista de estudo</a>
@@ -22,6 +23,13 @@
       <label><input class="sr" type="radio" name="tema" value="claro" checked><span><i data-icon="sun"></i>Claro</span></label>
       <label><input class="sr" type="radio" name="tema" value="escuro"><span><i data-icon="moon"></i>Escuro</span></label>
     </fieldset>
+    <div class="afn-actions">
+      <div class="afn-user">
+        <button class="source" id="conta-afn" style="max-width:min(32vw,180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" hidden type="button" aria-haspopup="dialog">Login</button>
+        <div id="afn-menu" class="pdf-options" hidden>
+          <button type="button" id="afn-leave">Sair</button>
+        </div>
+      </div>
     <details class="pdf-menu" id="pdf-menu">
       <summary class="source"><i data-icon="file"></i>Opções<i data-icon="down"></i></summary>
       <div class="pdf-options">
@@ -33,7 +41,14 @@
         <div class="option-help"><button id="materials-open" type="button" aria-describedby="materials-open-hint">Upload de arquivos complementares</button><small class="option-hint" id="materials-open-hint">Para extrair texto ou resumir o conteúdo, pode ser necessário usar uma ferramenta de OCR ou IA.</small></div>
       </div>
     </details>
+    </div>
   </div>
+  <div class="wrap" style="text-align:right"><button hidden type="button" id="afn-sync" aria-live="polite" style="background:transparent;border:0;padding:0 0 9px;font-size:13px"></button></div>
+  <aside class="wrap" id="login-help" hidden aria-label="Aviso de sincronização">
+    Faça login para salvar seu progresso na nuvem e sincronizá-lo entre todos os seus aparelhos.
+    O envio é automático. No outro aparelho, clique no status de sincronização e escolha “Receber neste aparelho”.
+    <button type="button" style="background:transparent;border:0;text-decoration:underline;padding:6px 10px">Entendi</button>
+  </aside>
 </header>
 <main class="wrap">
 <section class="hero" aria-labelledby="title"><div class="art"></div><div class="hero-copy"><div class="exam"><span></span><b id="exam-year">TJSP · Edital 02/2026</b></div><h1 id="title">Escrevente Técnico Judiciário</h1></div></section>
