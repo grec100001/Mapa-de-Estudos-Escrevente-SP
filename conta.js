@@ -1,0 +1,278 @@
+// Same origin and storage key on both GitHub Pages sites. Public settings only.
+const projetoAFN = { url: 'https://inpgivqtczajzwblonfu.supabase.co', publishableKey: 'sb_publishable_uJQI16uBpsY6p3JkN0AVRw_108fYIxB' };
+
+async function iniciarConta({app, snapshot, apply, describe, home}) {
+  if (!projetoAFN.url || !projetoAFN.publishableKey) return;
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(projetoAFN.url) ||
+      !projetoAFN.publishableKey.startsWith('sb_publishable_')) return;
+  const panel = document.createElement('dialog');
+  panel.style.cssText='margin:auto;padding:20px;max-width:min(440px,94vw);border-radius:14px;background:white;color:#152a31;line-height:1.5';
+  document.body.append(panel);
+  const note=document.createElement('p');
+  note.setAttribute('role','status');
+  function button(label,action){
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=label;
+    b.style.cssText='cursor:pointer;margin:6px 6px 6px 0;padding:8px 12px;background:#16534f;color:white;border-radius:8px';
+    b.onclick=async()=>{
+      b.disabled=true;
+      try {await action();}
+      catch {note.textContent='Operação interrompida. Verifique a conexão e confira as versões antes de tentar novamente.';}
+      finally {b.disabled=false;}
+    };
+    return b;
+  }
+  const close=button('Fechar',()=>panel.close());
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js';
+  script.crossOrigin='anonymous';
+  script.integrity='sha384-g8TQpKstPpyDTjwOLNQvGR++9KAGGvtxWv+P5XmDd3QZQx1jie8r1hx0gVpD+cdb';
+  const ready=new Promise(resolve=>{
+    script.onload=()=>resolve(window.supabase.createClient(projetoAFN.url,projetoAFN.publishableKey,{
+      auth:{storageKey:'tjsp-escrevente-auth-v1',flowType:'pkce'}
+    }));
+    script.onerror=()=>resolve(null);
+  });
+  document.head.append(script);
+  const checkedResult=({data,error})=>{if(error)throw error;return data};
+  const status=document.getElementById('afn-sync');
+  const account=document.getElementById('conta-afn');
+  const baseKey='afn-sync-base:'+app;
+  let active=null, busy=false, last='', retry=0;
+  function show(message){
+    if(status && status.textContent!==message)status.textContent=message;
+  }
+  function remember(uid,revision,data){
+    localStorage.setItem(baseKey,JSON.stringify({uid,revision}));
+    last=JSON.stringify(data);
+    retry=0;
+    show('Salvo na nuvem');
+  }
+  function conflict(){
+    retry=Infinity;
+    show('Sincronização pausada · comparar versões');
+  }
+  async function save(db){
+    const uid=active;
+    if(!uid || busy || Date.now()<retry)return;
+    busy=true;
+    try {
+      const data=snapshot(), encoded=JSON.stringify(data);
+      if(encoded===last)return;
+      const base=JSON.parse(localStorage.getItem(baseKey)||'null');
+      if(base && base.uid!==uid)return conflict();
+      show('Salvando…');
+      const remote=checkedResult(await db.from('estudos_afn').select('payload,revision')
+        .eq('owner',uid).eq('app',app).maybeSingle());
+      if(active!==uid || JSON.stringify(snapshot())!==encoded)return;
+      if(remote && JSON.stringify(remote.payload)===encoded){
+        remember(uid,remote.revision,data);
+        return;
+      }
+      if((remote?.revision??0)!==(base?.revision??0) || (remote && !data.length))return conflict();
+      if(!remote && !data.length){
+        last=encoded;
+        show('Salvamento automático ativo');
+        return;
+      }
+      if(checkedResult(await db.auth.getSession()).session?.user.id!==uid ||
+         active!==uid || JSON.stringify(snapshot())!==encoded)return;
+      const table=db.from('estudos_afn');
+      const change=remote?table.update({payload:data,revision:remote.revision+1})
+        .eq('owner',uid).eq('app',app).eq('revision',remote.revision)
+        :table.insert({owner:uid,app,payload:data});
+      const saved=checkedResult(await change.select('revision').single());
+      if(active===uid)remember(uid,saved.revision,data);
+    } catch {
+      if(active===uid){
+        retry=Date.now()+15000;
+        show('Envio pendente · nova tentativa automática');
+      }
+    } finally {busy=false;}
+  }
+  ready.then(db=>{
+    if(!db)return;
+    let timer;
+    function schedule(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>save(db),600);
+    }
+    document.addEventListener('click',schedule,true);
+    document.addEventListener('change',schedule,true);
+    document.addEventListener('input',schedule,true);
+    document.addEventListener('visibilitychange',()=>save(db));
+    window.addEventListener('online',()=>{if(retry!==Infinity)retry=0; schedule();});
+    setInterval(()=>{if(active && !document.hidden)save(db);},4000);
+    if(status){
+      status.title='Ver detalhes da sincronização';
+      status.onclick=showDetails;
+    }
+  });
+  async function open(){
+    panel.replaceChildren(note,close);
+    if(!panel.open)panel.showModal();
+    note.textContent='Consultando conta…';
+    const db=await ready;
+    if(!db){note.textContent='Conta indisponível. Você pode continuar estudando localmente.';return;}
+    const session=checkedResult(await db.auth.getSession()).session;
+    if(!session){
+      note.textContent='Após entrar, o progresso desse navegador será salvo automaticamente na sua conta para utilização em diversos dispositivos.';
+      panel.prepend(button('Entrar com Google',async()=>{
+        const redirectTo=new URL(home,location.origin);
+
+        checkedResult(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectTo.href}}));
+      }));
+      return;
+    }
+    const uid=session.user.id;
+    const label=session.user.email||'Conta Google';
+
+    const query=()=>db.from('estudos_afn').select('payload,revision').eq('owner',uid).eq('app',app).maybeSingle();
+    const remote=checkedResult(await query());
+    const local=snapshot();
+    if(active!==uid || !panel.open)return;
+    const info=document.createElement('div');
+    info.className='afn-info';
+    function summary(title,data){
+      const box=document.createElement('section');
+      const heading=document.createElement('h3');
+      heading.textContent=title;
+      box.append(heading);
+      if(!data)box.append('Sem cópia');
+      else {
+        const points=data.filter(([k,v])=>k.startsWith(prefix+'p:')&&!k.includes('~')&&isComplete(v)).length;
+        for(const [name,total] of [['Pontos concluídos',points],['Registros totais',data.length]]){
+          const row=document.createElement('div'), value=document.createElement('strong');
+          value.textContent=String(total);
+          row.append(name,value);
+          box.append(row);
+        }
+      }
+      info.append(box);
+    }
+    summary('Neste aparelho',local);
+    summary('Na nuvem',remote?.payload);
+    const hint=document.createElement('small');
+    hint.textContent='Inclui questões e treinos. Os PDFs ficam neste aparelho.';
+    info.append(hint);
+    panel.prepend(info);
+    note.textContent=retry===Infinity?'Escolha qual versão manter.':status.textContent;
+    const unchanged=async()=>{
+      if(checkedResult(await db.auth.getSession()).session?.user.id!==uid ||
+         JSON.stringify(snapshot())!==JSON.stringify(local))throw Error('Atualize a comparação');
+    };
+    const send=button('Manter versão deste aparelho',async()=>{
+      if(!confirm('Enviar '+describe(local)+' para '+label+'? '+(remote?'Isso substitui a cópia na nuvem.':'')))return;
+      await unchanged();
+      const table=db.from('estudos_afn');
+      const change=remote?table.update({payload:local,revision:remote.revision+1})
+        .eq('owner',uid).eq('app',app).eq('revision',remote.revision)
+        :table.insert({owner:uid,app,payload:local});
+      const saved=checkedResult(await change.select('revision').single());
+      remember(uid,saved.revision,local);
+      panel.replaceChildren(note,close);
+      note.textContent='Cópia enviada. No outro aparelho, clique no status de sincronização e escolha “Receber neste aparelho”.';
+    });
+    if(retry===Infinity)panel.insertBefore(send,close);
+    if(remote && JSON.stringify(remote.payload)!==JSON.stringify(local))panel.insertBefore(button('Receber neste aparelho',async()=>{
+      if(!confirm('Substituir os dados locais deste aplicativo pelos da conta '+label+'? Uma cópia anterior ficará neste navegador.'))return;
+      if(checkedResult(await query())?.revision!==remote.revision)throw Error('Versão alterada');
+      await unchanged();
+      localStorage.setItem('afn-anterior-'+app,JSON.stringify(local));
+      apply(remote.payload);
+      remember(uid,remote.revision,remote.payload);
+      location.reload();
+    }),close);
+  }
+  const menu=document.getElementById('afn-menu');
+  const leave=document.getElementById('afn-leave');
+  function toggleMenu(visible){
+    menu.hidden=!visible;
+    if(active)account.setAttribute('aria-expanded',String(visible));
+    else account.removeAttribute('aria-expanded');
+  }
+  function showDetails(){
+    toggleMenu(false);
+    open().catch(()=>note.textContent='Não foi possível consultar a conta. Verifique a conexão.');
+  }
+  account.hidden=false;
+  account.onclick=()=>{
+    document.getElementById('pdf-menu')?.removeAttribute('open');
+    if(active)toggleMenu(menu.hidden);
+    else showDetails();
+  };
+  document.addEventListener('click',e=>{
+    if(!menu.hidden && !account.parentElement.contains(e.target))toggleMenu(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !menu.hidden){toggleMenu(false);account.focus();}
+  });
+  account.parentElement.addEventListener('focusout',e=>{
+    if(e.relatedTarget && !account.parentElement.contains(e.relatedTarget))toggleMenu(false);
+  });
+  leave.onclick=async()=>{
+    leave.disabled=true;
+    try{
+      const db=await ready;
+      await save(db);
+      if((busy || JSON.stringify(snapshot())!==last) &&
+        !confirm('Há alterações sem confirmação na nuvem. Sair e manter a cópia local neste navegador?'))return;
+      checkedResult(await db.auth.signOut({scope:'local'}));
+      toggleMenu(false);
+      account.focus();
+    }catch{show('Não foi possível sair. Tente novamente.');}
+    finally{leave.disabled=false;}
+  };
+  ready.then(db=>db?.auth.onAuthStateChange((event,session)=>{
+    const uid=session?.user.id||null;
+    if(uid!==active){
+      active=uid;
+      toggleMenu(false);
+      if(panel.open)panel.close();
+      retry=0;
+      last='';
+      show(uid?'Verificando progresso…':'');
+      if(status)status.hidden=!uid;
+      if(uid)setTimeout(()=>save(db),0);
+    }
+    if(account){
+      const name=session?.user.user_metadata?.full_name?.trim().split(/\s+/)[0];
+      account.textContent=uid?(name||session.user.email?.split('@')[0]||'Conta'):'Login';
+      account.title=uid?'Menu da conta':'Entrar com Google';
+      if(uid)account.removeAttribute('aria-haspopup');
+      else account.setAttribute('aria-haspopup','dialog');
+    }
+    const notice=document.getElementById('login-help');
+    if(!notice)return;
+    if(session){notice.hidden=true;return;}
+    if(event!=='INITIAL_SESSION')return;
+    const now=new Date();
+    const today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+    const key='tjsp:escrevente:aviso-login';
+    try {
+      if(localStorage.getItem(key)===today)return;
+      localStorage.setItem(key,today);
+    } catch { return; }
+    notice.hidden=false;
+    notice.querySelector('button').onclick=()=>{notice.hidden=true;};
+  }));
+}
+
+const localAFN=key=>key.startsWith(prefix+'p:')||key.startsWith(prefix+'pratica:');
+function exportAFN(){
+  return Object.keys(localStorage).filter(localAFN).sort().map(k=>[k,localStorage.getItem(k)]);
+}
+function importAFN(data){
+  if(!Array.isArray(data)||!data.every(pair=>Array.isArray(pair)&&pair.length===2&&
+    typeof pair[0]==='string'&&localAFN(pair[0])&&typeof pair[1]==='string'))throw Error();
+  const before=exportAFN();
+  function write(entries){
+    for(const [key] of exportAFN())localStorage.removeItem(key);
+    for(const [key,value] of entries)localStorage.setItem(key,value);
+  }
+  try {write(data);}catch(error){write(before);throw error;}
+}
+iniciarConta({app:'tjsp-escrevente',home:'/Mapa-de-Estudos-Escrevente-SP/',snapshot:exportAFN,apply:importAFN,
+  describe:data=>data.filter(([k,v])=>k.startsWith(prefix+'p:')&&!k.includes('~')&&isComplete(v)).length+
+    ' pontos completos, '+data.length+' registros (inclui questões e treinos, sem PDFs)'});
