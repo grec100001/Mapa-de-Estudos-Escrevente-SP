@@ -8,10 +8,10 @@
 <title>Mapa de Estudos · TJSP · Escrevente</title>
 <link rel="icon" href="./marca.svg" type="image/svg+xml">
 <script src="./tema.js"></script>
-<link rel="stylesheet" href="./estilo.css?v=conta1">
+<link rel="stylesheet" href="./estilo.css?v=aviso2">
 <script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js"></script><script defer src="./painel.js"></script>
 <script defer src="./edital.js"></script>
-<script defer src="./conta.js?v=1"></script>
+<script defer src="./conta.js?v=aviso2"></script>
 </head>
 <body>
 <a class="skip" href="#checklist">Ir para a lista de estudo</a>
@@ -44,11 +44,15 @@
     </div>
   </div>
   <div class="wrap" style="text-align:right"><button hidden type="button" id="afn-sync" aria-live="polite" style="background:transparent;border:0;padding:0 0 9px;font-size:13px"></button></div>
-  <aside class="wrap" id="login-help" hidden aria-label="Aviso de sincronização">
-    Faça login para salvar seu progresso na nuvem e sincronizá-lo entre todos os seus aparelhos.
-    O envio é automático. No outro aparelho, clique no status de sincronização e escolha “Receber neste aparelho”.
-    <button type="button" style="background:transparent;border:0;text-decoration:underline;padding:6px 10px">Entendi</button>
-  </aside>
+  <dialog id="login-help" aria-labelledby="sync-title" aria-describedby="sync-intro sync-tip">
+    <svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 10 4 4 0 0 1 18 18M12 21V11m-4 4 4-4 4 4"/>
+    </svg>
+    <h2 id="sync-title">Salve seu progresso na nuvem</h2>
+    <p id="sync-intro">Faça login para salvar seu progresso automaticamente e acessá-lo em outros dispositivos.</p>
+    <p id="sync-tip">No outro aparelho, entre com a mesma conta, toque no status de sincronização e escolha <strong>Receber neste aparelho</strong>.</p>
+    <form method="dialog"><button autofocus>Entendi</button></form>
+  </dialog>
 </header>
 <main class="wrap">
 <section class="hero" aria-labelledby="title"><div class="art"></div><div class="hero-copy"><div class="exam"><span></span><b id="exam-year">TJSP · Edital 02/2026</b></div><h1 id="title">Escrevente Técnico Judiciário</h1></div></section>
