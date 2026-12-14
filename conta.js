@@ -238,24 +238,25 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     }
     if(account){
       const name=session?.user.user_metadata?.full_name?.trim().split(/\s+/)[0];
-      account.textContent=uid?(name||session.user.email?.split('@')[0]||'Conta'):'Login';
+      account.textContent=uid?(name||session.user.email?.split('@')[0]||'Conta').toLocaleUpperCase('pt-BR'):'Login';
       account.title=uid?'Menu da conta':'Entrar com Google';
       if(uid)account.removeAttribute('aria-haspopup');
       else account.setAttribute('aria-haspopup','dialog');
     }
     const notice=document.getElementById('login-help');
-    if(!notice)return;
-    if(session){notice.hidden=true;return;}
+    if(!notice || !notice.showModal)return;
+    if(session){if(notice.open)notice.close();return;}
     if(event!=='INITIAL_SESSION')return;
     const now=new Date();
     const today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
-    const key='tjsp:escrevente:aviso-login';
+    const key='tjsp:escrevente:aviso-dialog-v2';
     try {
       if(localStorage.getItem(key)===today)return;
+      if(document.querySelector("dialog[open]"))return;
+      notice.showModal();
       localStorage.setItem(key,today);
     } catch { return; }
-    notice.hidden=false;
-    notice.querySelector('button').onclick=()=>{notice.hidden=true;};
+
   }));
 }
 
