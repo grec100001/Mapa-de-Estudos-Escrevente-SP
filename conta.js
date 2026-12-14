@@ -40,14 +40,40 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
   const account=document.getElementById('conta-afn');
   const baseKey='afn-sync-base:'+app;
   let active=null, busy=false, last='', retry=0;
+  const footer=document.getElementById('saved');
+  function updateFooter(message){
+    if(!footer || footer.textContent.startsWith('Salvamento indisponível'))return;
+    const local='Progresso salvo neste navegador';
+    let text=local;
+    if(active){
+      if(message==='Salvo na nuvem')text='Progresso salvo na nuvem';
+      else if(message.startsWith('Sincronização pausada'))text=local+' · sincronização pausada';
+      else if(message.startsWith('Envio pendente'))text=local+' · envio pendente';
+      else if(message==='Salvando…')text='Salvando progresso na nuvem…';
+      else if(message==='Verificando progresso…')text=message;
+      else if(message==='Salvamento automático ativo')text='Salvamento automático na nuvem ativo';
+    }
+    if(footer.textContent!==text)footer.textContent=text;
+  }
+  function checkLocal(){
+    if(!active || retry===Infinity)return;
+    try{
+      if(JSON.stringify(snapshot())!==last)updateFooter('Envio pendente');
+      else updateFooter(status.textContent);
+    }catch{updateFooter('Envio pendente');}
+  }
+  for(const event of ['change','input','storage']){
+    window.addEventListener(event,()=>queueMicrotask(checkLocal),true);
+  }
   function show(message){
+    if(!message.startsWith('Não foi possível sair'))updateFooter(message);
     if(status && status.textContent!==message)status.textContent=message;
   }
   function remember(uid,revision,data){
     localStorage.setItem(baseKey,JSON.stringify({uid,revision}));
     last=JSON.stringify(data);
     retry=0;
-    show('Salvo na nuvem');
+    show(JSON.stringify(snapshot())===last?'Salvo na nuvem':'Envio pendente · nova tentativa automática');
   }
   function conflict(){
     retry=Infinity;
@@ -59,7 +85,12 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     busy=true;
     try {
       const data=snapshot(), encoded=JSON.stringify(data);
-      if(encoded===last)return;
+      if(encoded===last){
+        if(status.textContent==='Salvando…'||status.textContent.startsWith('Envio pendente')){
+          show(data.length?'Salvo na nuvem':'Salvamento automático ativo');
+        }
+        return;
+      }
       const base=JSON.parse(localStorage.getItem(baseKey)||'null');
       if(base && base.uid!==uid)return conflict();
       show('Salvando…');
