@@ -158,13 +158,79 @@ let subjects = [...initialSubjects,redacao];
 let activePdf = EXAM.pdf;
 let activeYear = 2026;
 let allItems = subjects.flatMap(subject => subject.items);
+// Roteiro complementar por ID do edital. A ordem da grade pode mudar.
+const studyGuide = {
+  "portugues-analise-compreensao-e-interpretacao-de-diversos-tipos-de-textos-verbais-nao-verbais-literarios-e-nao-literarios": ["Textos verbais", "Textos não verbais", "Textos literários", "Textos não literários"],
+  "portugues-informacoes-literais-e-inferencias-possiveis": ["Localização de informações explícitas", "Inferências a partir de pistas do texto"],
+  "portugues-ponto-de-vista-do-autor": ["Identificação da tese", "Marcas de opinião e posicionamento"],
+  "portugues-estruturacao-do-texto-relacoes-entre-ideias-recursos-de-coesao": ["Relações entre ideias", "Coesão referencial", "Conectivos e coesão sequencial"],
+  "portugues-significacao-contextual-de-palavras-e-expressoes": ["Sentido de palavras no contexto", "Sentido de expressões no contexto"],
+  "portugues-sinonimos-e-antonimos": ["Sinônimos", "Antônimos"],
+  "portugues-sentido-proprio-e-figurado-das-palavras": ["Sentido próprio", "Sentido figurado"],
+  "portugues-classes-de-palavras-emprego-e-sentido-que-imprimem-as-relacoes-que-estabelecem-substantivo-adjetivo-artigo-numeral-pronome-verbo-adverbio-preposicao-e-conjuncao": ["Substantivo", "Adjetivo", "Artigo", "Numeral", "Pronome", "Verbo", "Advérbio", "Preposição", "Conjunção"],
+  "portugues-concordancia-verbal-e-nominal": ["Concordância verbal", "Concordância nominal"],
+  "portugues-regencia-verbal-e-nominal": ["Regência verbal", "Regência nominal"],
+  "portugues-colocacao-pronominal": ["Próclise", "Mesóclise", "Ênclise"],
+  "portugues-crase": ["Crase obrigatória", "Crase proibida", "Crase facultativa"],
+  "portugues-pontuacao": ["Vírgula", "Ponto final", "Ponto e vírgula", "Dois-pontos", "Travessão", "Aspas", "Parênteses", "Interrogação", "Exclamação", "Reticências"],
+  "direito-codigo-penal-artigos-293-a-305-307-308-311-a-312-a-317-319-a-333-336-e-337-339-a-347-357-e-359": ["Arts. 293 a 305", "Art. 307", "Art. 308", "Art. 311-A", "Arts. 312 a 317", "Arts. 319 a 327", "Arts. 328 a 333", "Art. 336", "Art. 337", "Arts. 339 a 347", "Art. 357", "Art. 359"],
+  "direito-codigo-de-processo-penal-artigos-251-a-258-261-a-267-274-351-a-372-394-a-497-531-a-538-541-a-548-574-a-667": ["Arts. 251 a 258", "Arts. 261 a 267", "Art. 274", "Arts. 351 a 372", "Arts. 394 a 405", "Arts. 406 a 421", "Arts. 422 a 446", "Arts. 447 a 472", "Arts. 473 a 497", "Arts. 531 a 538", "Arts. 541 a 548", "Arts. 574 a 592", "Arts. 593 a 606", "Arts. 607 a 631", "Arts. 632 a 647", "Arts. 648 a 667"],
+  "direito-lei-n-o-9-099-de-26-09-1995-artigos-60-a-83-88-e-89": ["Arts. 60 a 62", "Arts. 63 a 68", "Arts. 69 a 76", "Arts. 77 a 83", "Art. 88", "Art. 89"],
+  "direito-codigo-de-processo-civil-artigos-144-a-155-188-a-275-294-a-311-e-do-318-a-538-994-a-1026": ["Arts. 144 a 155", "Arts. 188 a 211", "Arts. 212 a 235", "Arts. 236 a 259", "Arts. 260 a 275", "Arts. 294 a 311", "Arts. 318 a 334", "Arts. 335 a 353", "Arts. 354 a 368", "Arts. 369 a 393", "Arts. 394 a 429", "Arts. 430 a 463", "Arts. 464 a 484", "Arts. 485 a 508", "Arts. 509 a 525", "Arts. 526 a 538", "Arts. 994 a 1008", "Arts. 1009 a 1014", "Arts. 1015 a 1021", "Arts. 1022 a 1026"],
+  "direito-lei-n-o-9-099-de-26-09-1995-artigos-3o-ao-19": ["Arts. 3º a 7º", "Arts. 8º a 11", "Arts. 12 a 13", "Arts. 14 a 17", "Arts. 18 e 19"],
+  "direito-lei-n-o-12-153-de-22-12-2009": ["Competência dos Juizados da Fazenda Pública", "Partes", "Procedimento e prazos", "Cumprimento das decisões", "Uniformização de interpretação"],
+  "direito-constituicao-federal-titulo-ii-capitulo-i": ["Direitos individuais", "Direitos coletivos", "Garantias e remédios constitucionais"],
+  "direito-constituicao-federal-titulo-ii-capitulo-ii": ["Direitos sociais", "Direitos dos trabalhadores", "Organização sindical", "Direito de greve"],
+  "direito-constituicao-federal-titulo-ii-capitulo-iii": ["Brasileiros natos", "Naturalização", "Cargos privativos de brasileiro nato", "Perda da nacionalidade", "Língua e símbolos nacionais"],
+  "direito-constituicao-federal-titulo-iii-capitulo-vii-secao-i": ["Princípios da Administração Pública", "Acesso a cargos e concursos", "Remuneração e acumulação de cargos", "Responsabilidade civil do Estado", "Exercício de mandato eletivo"],
+  "direito-constituicao-federal-titulo-iii-capitulo-vii-secao-ii": ["Regime dos servidores", "Previdência e aposentadoria", "Estabilidade e perda do cargo"],
+  "direito-constituicao-federal-artigo-92": ["Órgãos do Poder Judiciário", "Sede e jurisdição"],
+  "direito-estatuto-dos-funcionarios-publicos-civis-do-estado-de-sao-paulo-lei-n-o-10-261-68-artigos-1o-a-86-171-a-175-239-a-323": ["Arts. 1º a 20", "Arts. 21 a 40", "Arts. 41 a 60", "Arts. 61 a 86", "Arts. 171 a 175", "Arts. 239 a 255", "Arts. 256 a 275", "Arts. 276 a 295", "Arts. 296 a 310", "Arts. 311 a 323"],
+  "direito-lei-federal-n-o-8-429-92-lei-de-improbidade-administrativa": ["Sujeitos e disposições gerais", "Enriquecimento ilícito", "Prejuízo ao erário", "Violação de princípios", "Sanções", "Procedimento e ação judicial", "Prescrição"],
+  "direito-resolucao-tjsp-no-850-2021-regulamenta-o-teletrabalho-no-ambito-do-tribunal-de-justica-do-estado-de-sao-paulo-e-da-outras-providencias": ["Condições de adesão ao teletrabalho", "Deveres dos servidores", "Atribuições dos gestores", "Acompanhamento e desligamento"],
+  "direito-resolucao-tjsp-no-963-2025-dispoe-sobre-a-governanca-e-utilizacao-do-sistema-eproc-nas-unidades-do-poder-judiciario-do-estado-de-sao-paulo-e-da-outras-providencias": ["Governança do eproc", "Responsabilidades das unidades", "Utilização do sistema"],
+  "direito-lei-complementar-n-1-111-2010-institui-o-plano-de-cargos-e-carreiras-dos-servidores-do-tribunal-de-justica-do-estado-de-sao-paulo-e-da-providencias-correlatas": ["Estrutura de cargos", "Ingresso", "Desenvolvimento na carreira", "Remuneração"],
+  "direito-regimento-interno-do-tribunal-de-justica": ["Organização do Tribunal", "Competências dos órgãos", "Funcionamento das sessões", "Distribuição e julgamento"],
+  "direito-normas-da-corregedoria-geral-da-justica-tomo-i-capitulo-ii-secao-i-subsecoes-i-e-ii": ["Subseção I", "Subseção II"],
+  "direito-normas-da-corregedoria-geral-da-justica-tomo-i-capitulo-iii-secoes-i-ii-v-vi-vii": ["Seção I", "Seção II", "Seção V", "Seção VI", "Seção VII"],
+  "direito-normas-da-corregedoria-geral-da-justica-tomo-i-capitulo-iii-secao-viii-subsecoes-i-ii-e-iii": ["Subseção I", "Subseção II", "Subseção III"],
+  "direito-normas-da-corregedoria-geral-da-justica-tomo-i-capitulo-iii-secoes-ix-a-xix": ["Seção IX", "Seção X", "Seção XI", "Seção XII", "Seção XIII", "Seção XIV", "Seção XV", "Seção XVI", "Seção XVII", "Seção XVIII", "Seção XIX"],
+  "direito-normas-da-corregedoria-geral-da-justica-tomo-i-capitulo-xi-secao-i-a-vii": ["Seção I", "Seção II", "Seção III", "Seção IV", "Seção V", "Seção VI", "Seção VII"],
+  "atualidades-questoes-relacionadas-a-fatos-politicos-economicos-sociais-e-culturais-nacionais-e-internacionais-ocorridos-a-partir-do-1-semestre-de-2026-divulgados-na-midia-local-e-ou-nacional": ["Política nacional", "Política internacional", "Economia nacional", "Economia internacional", "Sociedade no Brasil", "Sociedade no exterior", "Cultura brasileira", "Cultura internacional"],
+  "atualidades-artigos-1o-ao-13-34-ao-38-da-lei-n-o-13-146-2015-estatuto-da-pessoa-com-deficiencia-com-as-alteracoes-vigentes-ate-a-publicacao-deste-edital": ["Arts. 1º a 3º · Definições", "Arts. 4º a 8º · Igualdade e não discriminação", "Art. 9º · Atendimento prioritário", "Arts. 10 a 13 · Direito à vida", "Arts. 34 a 38 · Direito ao trabalho"],
+  "matematica-operacoes-com-numeros-reais": ["Adição e subtração", "Multiplicação e divisão", "Frações", "Números decimais", "Potenciação", "Radiciação", "Expressões numéricas"],
+  "matematica-minimo-multiplo-comum-e-maximo-divisor-comum": ["Mínimo múltiplo comum (MMC)", "Máximo divisor comum (MDC)"],
+  "matematica-razao-e-proporcao": ["Razão", "Proporção"],
+  "matematica-porcentagem": ["Cálculo de porcentagem", "Aumentos", "Descontos", "Variações sucessivas"],
+  "matematica-regra-de-tres-simples-e-composta": ["Regra de três simples direta", "Regra de três simples inversa", "Regra de três composta"],
+  "matematica-media-aritmetica-simples-e-ponderada": ["Média aritmética simples", "Média aritmética ponderada"],
+  "matematica-juros-simples": ["Capital e taxa", "Conversão de prazos", "Cálculo dos juros", "Cálculo do montante"],
+  "matematica-equacao-do-1-o-e-2-o-graus": ["Equação do 1º grau", "Equação do 2º grau"],
+  "matematica-sistema-de-equacoes-do-1-o-grau": ["Método da substituição", "Método da adição", "Interpretação da solução"],
+  "matematica-relacao-entre-grandezas-tabelas-e-graficos": ["Leitura de tabelas", "Leitura de gráficos", "Comparação entre grandezas"],
+  "matematica-sistemas-de-medidas-usuais": ["Comprimento", "Área", "Volume", "Capacidade", "Massa", "Tempo"],
+  "matematica-nocoes-de-geometria-forma-perimetro-area-volume-angulo-teorema-de-pitagoras": ["Formas geométricas", "Perímetro", "Área", "Volume", "Ângulos", "Teorema de Pitágoras"],
+  "matematica-resolucao-de-situacoes-problema": ["Identificação de dados e incógnitas", "Tradução do enunciado em operações", "Resolução e verificação do resultado"],
+  "informatica-ms-windows-10-ou-superior-conceito-de-pastas-diretorios-arquivos-e-atalhos-area-de-trabalho-area-de-transferencia-manipulacao-de-arquivos-e-pastas-uso-dos-menus-programas-e-aplicativos-interacao-com-o-conjunto-de-aplicativos-do-microsoft-365": ["Pastas e diretórios", "Arquivos", "Atalhos", "Área de trabalho", "Área de transferência", "Manipulação de arquivos e pastas", "Menus", "Programas e aplicativos", "Integração com Microsoft 365"],
+  "informatica-ms-word-estrutura-basica-dos-documentos-edicao-e-formatacao-de-textos-cabecalhos-paragrafos-fontes-colunas-marcadores-simbolicos-e-numericos-tabelas-impressao-controle-de-quebras-e-numeracao-de-paginas-legendas-indices-insercao-de-objetos-campos-predefinidos-caixas-de-texto": ["Estrutura do documento", "Edição de texto", "Formatação de texto", "Cabeçalhos", "Parágrafos", "Fontes", "Colunas", "Marcadores simbólicos", "Numeração de listas", "Tabelas", "Impressão", "Quebras", "Numeração de páginas", "Legendas", "Índices", "Inserção de objetos", "Campos predefinidos", "Caixas de texto"],
+  "informatica-ms-excel-estrutura-basica-das-planilhas-conceitos-de-celulas-linhas-colunas-pastas-e-graficos-elaboracao-de-tabelas-e-graficos-uso-de-formulas-funcoes-e-macros-impressao-insercao-de-objetos-campos-predefinidos-controle-de-quebras-e-numeracao-de-paginas-obtencao-de-dados-externos-classificacao-de-dados": ["Pastas de trabalho", "Planilhas", "Células", "Linhas", "Colunas", "Tabelas", "Gráficos", "Fórmulas", "Funções", "Macros", "Impressão", "Inserção de objetos", "Campos predefinidos", "Quebras", "Numeração de páginas", "Importação de dados externos", "Classificação de dados"],
+  "informatica-correio-eletronico-uso-de-correio-eletronico-preparo-e-envio-de-mensagens-anexacao-de-arquivos": ["Organização da caixa de correio", "Preparação de mensagens", "Destinatários, cópia e cópia oculta", "Envio e resposta", "Anexos"],
+  "informatica-internet-navegacao-internet-conceitos-de-url-links-sites-busca-e-impressao-de-paginas": ["Navegação", "Endereços e URLs", "Links", "Sites", "Busca", "Impressão de páginas"],
+  "informatica-ms-teams-chats-chamadas-de-audio-e-video-criacao-de-grupos-trabalho-em-equipe-word-excel-powerpoint-sharepoint-e-onenote-agendamento-de-reunioes-e-gravacao": ["Chats", "Chamadas de áudio", "Chamadas de vídeo", "Criação de grupos", "Colaboração no Word", "Colaboração no Excel", "Colaboração no PowerPoint", "SharePoint", "OneNote", "Agendamento de reuniões", "Gravação"],
+  "informatica-onedrive-armazenamento-e-compartilhamento-de-arquivos": ["Armazenamento de arquivos", "Compartilhamento de arquivos", "Permissões de acesso"],
+  "raciocinio-entendimento-da-estrutura-logica-das-relacoes-arbitrarias-entre-pessoas-lugares-coisas-eventos-ficticios-deducao-de-novas-informacoes-das-relacoes-fornecidas-e-avaliacao-das-condicoes-usadas-para-estabelecer-a-estrutura-daquelas-relacoes": ["Relações entre pessoas", "Relações espaciais", "Relações entre objetos", "Ordenação de eventos", "Dedução de novas informações", "Verificação das condições"],
+  "raciocinio-identificacao-das-regularidades-de-uma-sequencia-numerica-ou-figural-de-modo-a-indicar-qual-e-o-elemento-de-uma-dada-posicao": ["Padrões numéricos", "Padrões em figuras", "Determinação do elemento de uma posição"],
+  "raciocinio-as-questoes-desta-prova-poderao-tratar-das-seguintes-areas-estruturas-logicas-logicas-de-argumentacao-diagramas-logicos-sequencias": ["Proposições e conectivos", "Estruturas lógicas e tabelas-verdade", "Validade de argumentos", "Diagramas lógicos", "Sequências e regras de formação"],
+};
 function restoreProgress() {
   checked.clear();
   for (const item of allItems) {
-    let value = read('p:' + item.id);
-    // A chapter inherits the old block's status until individually marked.
-    if (value === null && item.previousId) value = read('p:' + item.previousId);
-    if (isComplete(value)) checked.add(item.id);
+    const value=progressValue(item);
+    const parts=studyParts(item);
+    for(const part of parts){
+      if(isComplete(read('p:'+part.id) ?? value))checked.add(part.id);
+    }
+    if(parts.length ? parts.every(part=>checked.has(part.id)) : isComplete(value))checked.add(item.id);
   }
 }
 restoreProgress();
@@ -172,6 +238,15 @@ let activeId = read('materia');
 let filter='all';
 let search='';
 const expanded=new Map();
+const partStyle=document.createElement('style');
+partStyle.textContent=`
+.grp .study-parts>summary{font-size:1rem;font-weight:500;background:transparent;border-top:1px solid #819e922e}
+.grp .study-parts>summary:hover{background:#819e9215}
+.grp .study-parts:not([open])>summary .ico{transform:rotate(-90deg)}
+.study-parts .gnum,.study-parts .ico{flex-shrink:0}
+.study-parts .point{font-size:.95rem}
+`;
+document.head.append(partStyle);
 function current(){return subjects.find(s=>s.id===activeId)||subjects[0];}
 function totalDone(items){return items.reduce((n,item)=>n+Number(checked.has(item.id)),0);}
 function percent(n,d){return d ? Math.round(n*1000/d)/10 : 0;}
@@ -195,9 +270,39 @@ function renderNav(){
   $('side-list').innerHTML=['Bloco I','Bloco II','Bloco III','Prática de prova'].map(scope=>
     '<div class="nav-title">'+scope+'</div>'+links(list.filter(s=>s.scope===scope))).join('');
 }
+function studyParts(item){
+  return (studyGuide[item.id] || []).map(text=>({text,id:item.id+'~'+subjectKey(text)}));
+}
+function progressValue(item){
+  return read('p:'+item.id) ?? (item.previousId ? read('p:'+item.previousId) : null);
+}
+function matchesFilter(item){
+  return filter==='all'||(filter==='done')===checked.has(item.id);
+}
+function matchingParts(group,item){
+  const full=!search||normalize(group.title).includes(search)||normalize(item.text).includes(search);
+  return studyParts(item).filter(part=>matchesFilter(part)&&(full||normalize(part.text).includes(search)));
+}
 function visibleItems(group){
-  const matchGroup=search && normalize(group.title).includes(search);
-  return group.items.filter(i=>(filter==='all'||(filter==='done')===checked.has(i.id))&&(!search||matchGroup||normalize(i.text).includes(search)));
+  return group.items.filter(item=>studyGuide[item.id] ? matchingParts(group,item).length :
+    matchesFilter(item)&&(!search||normalize(group.title).includes(search)||normalize(item.text).includes(search)));
+}
+function partCount(item){
+  const parts=studyParts(item);
+  return totalDone(parts)+' / '+parts.length;
+}
+function studyRow(group,item,reading){
+  const key=JSON.stringify([filter,search,item.id]);
+  const open=expanded.get(key)??Boolean(search||filter!=='all');
+  const rows=matchingParts(group,item).map(part=>
+    '<label class="point"><input type="checkbox" data-point="'+esc(part.id)+'" data-parent="'+esc(item.id)+'" '+
+    (checked.has(part.id)?'checked':'')+'><span>'+esc(part.text)+'</span></label>').join('');
+  return '<details class="study-parts" data-key="'+esc(key)+'" '+(open?'open':'')+'><summary>'+icon('down')+
+    '<span>'+esc(item.text)+'</span><span class="gnum" title="Subtemas concluídos">'+partCount(item)+'</span></summary>'+
+    '<div style="margin-inline-start:clamp(8px,3vw,32px);border-inline-start:2px solid #75998b">'+rows+reading+'</div></details>';
+}
+function visibleBoxes(){
+  return Array.from($('groups').querySelectorAll('input[data-point]')).filter(box=>!box.closest('details:not([open])'));
 }
 function renderGroups(focusNeighbor){
   const subject=current();
@@ -209,6 +314,7 @@ function renderGroups(focusNeighbor){
       const ref=subject.refs?.[item.ref];
       const reading=ref?'<div class="point-references"><a href="#obra-'+subject.id+'-'+item.ref+
         '" data-book>Ver referência no edital</a></div>':'';
+      if(studyGuide[item.id])return studyRow(g,item,reading);
       return '<div class="point-row"><label class="point"><input type="checkbox" data-point="'+item.id+
         '" '+(checked.has(item.id)?'checked':'')+'><span>'+esc(item.text)+'</span></label>'+
         practiceInputs(item)+reading+'</div>';
@@ -223,7 +329,7 @@ function renderGroups(focusNeighbor){
     : '';
   $('groups').innerHTML=instructions+(html||'<div class="empty" role="status">'+empty+'</div>');
   if(focusNeighbor!==undefined){
-    const boxes=Array.from($('groups').querySelectorAll('details[open] input[data-point]'));
+    const boxes=visibleBoxes();
     const next=boxes[Math.min(focusNeighbor,boxes.length-1)]||$('filters').querySelector('[aria-pressed=true]');
     next?.focus({preventScroll:true});
   }
@@ -300,15 +406,29 @@ $('groups').addEventListener('click',e=>{
 $('groups').addEventListener('change',e=>{
   const box=e.target.closest('[data-point]');if(!box)return;
   const id=box.dataset.point;
+  const parent=current().items.find(item=>item.id===box.dataset.parent);
+  // Materialize inherited dates before changing the parent of a legacy completion.
+  if(parent){
+    const old=progressValue(parent);
+    if(isComplete(old))for(const part of studyParts(parent)){
+      if(part.id!==id && read('p:'+part.id)===null)save('p:'+part.id,old);
+    }
+  }
   if(box.checked)checked.add(id);else checked.delete(id);
   save('p:'+id,box.checked?'1@'+localDay(new Date()):'0');
+  if(parent){
+    const done=studyParts(parent).every(part=>checked.has(part.id));
+    if(done)checked.add(parent.id);else checked.delete(parent.id);
+    save('p:'+parent.id,done?'1@'+localDay(new Date()):'0');
+    box.closest('details').querySelector('.gnum').textContent=partCount(parent);
+  }
   const row=box.closest('.grp');
   const group=current().groups.find(g=>g.id===row.dataset.group);
   row.querySelector('.gnum').textContent=totalDone(group.items)+' / '+group.items.length;
   renderStats();
   $('announce').textContent=$('subject-count').textContent+' em '+current().name+'.';
   if(filter!=='all'){
-    const index=Array.from($('groups').querySelectorAll('details[open] input[data-point]')).indexOf(box);renderGroups(index);
+    const index=visibleBoxes().indexOf(box);renderGroups(index);
   }
 });
 const backupDialog = $('backup-dialog');
@@ -371,7 +491,15 @@ $('backup-file').addEventListener('change', async event => {
     const practice=backup.practice ?? [];
     if(!Array.isArray(practice) || !practice.every(entry=>Array.isArray(entry) && entry.length===2 &&
         practiceKeys.includes(entry[0]) && typeof entry[1]==='string')) throw new TypeError('Treinos inválidos');
-    const changes=backup.entries.map(([id,value])=>[progressPrefix+id,value])
+    // An older backup may only contain the parent. Replace stale child overrides too.
+    const restored=new Map(backup.entries);
+    for(const item of allItems){
+      if(!restored.has(item.id))continue;
+      for(const part of studyParts(item)){
+        if(!restored.has(part.id))restored.set(part.id,restored.get(item.id));
+      }
+    }
+    const changes=Array.from(restored).map(([id,value])=>[progressPrefix+id,value])
       .concat(practice.map(([key,value])=>[prefix+'pratica:'+key,value]));
     const before = new Map();
     try {
@@ -389,7 +517,7 @@ $('backup-file').addEventListener('change', async event => {
     restoreProgress();
     renderStats();
     renderGroups();
-    backupStatus.textContent = 'Progresso restaurado. ' + checked.size + ' pontos concluídos na grade atual.';
+    backupStatus.textContent = 'Progresso restaurado. ' + totalDone(allItems) + ' pontos concluídos na grade atual.';
   } catch (error) {
     backupStatus.textContent = error instanceof SyntaxError || error instanceof TypeError
       ? 'Escolha um arquivo JSON exportado pelo Mapa de Estudos.'
@@ -466,12 +594,15 @@ $('summary-period').onclick = event => {
   for (const subject of subjects) {
     const rows = [];
     for (const group of subject.groups) {
-      for (const item of group.items) {
-        const value = read('p:'+item.id) ?? (item.previousId && read('p:'+item.previousId));
-        const day = value?.slice(2);
-        if (isComplete(value) && day >= start && day <= end) {
-          const guide = subject.refs?.[item.ref];
-          rows.push({day, group, item, guide});
+      for (const original of group.items) {
+        const parts=studyParts(original);
+        for(const item of parts.length ? parts.map(part=>({...part,ref:original.ref,text:original.text+' — '+part.text})) : [original]){
+          const value = read('p:'+item.id) ?? progressValue(original);
+          const day = value?.slice(2);
+          if (isComplete(value) && day >= start && day <= end) {
+            const guide = subject.refs?.[item.ref];
+            rows.push({day, group, item, guide});
+          }
         }
       }
     }
@@ -561,3 +692,4 @@ $('performance-open').onclick=()=>{
   if (compactSubjects.matches) closeCompactSubjects();
   $('performance-title').focus();
 };
+
