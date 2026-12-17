@@ -461,7 +461,7 @@ $('summary-period').onclick = event => {
   if (!period) return;
   const [start,end] = reportRange(new Date(),period);
   const display = day => day.split('-').reverse().join('/');
-  const lines = ['Resumos para revisão espaçada', 'Mapa de Estudos TJSP '+activeYear+' — Resumo '+period, display(start)+' a '+display(end)];
+  const lines = ['Relatório para revisão espaçada', 'Mapa de Estudos TJSP '+activeYear+' — Relatório '+period, display(start)+' a '+display(end)];
   let count = 0;
   for (const subject of subjects) {
     const rows = [];
@@ -500,10 +500,10 @@ $('summary-period').onclick = event => {
   }
   const link = $('summary-download');
   if (link.hasAttribute('href')) URL.revokeObjectURL(link.href);
-  $('summary-status').textContent = count ? count+' ponto(s) no resumo.' : 'Nenhum ponto com data de estudo nesse período.';
+  $('summary-status').textContent = count ? count+' ponto(s) no relatório.' : 'Nenhum ponto com data de estudo nesse período.';
   if (!count) return;
   link.href = URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
-  link.download = 'resumo-'+period+'-'+start+'.txt';
+  link.download = 'relatorio-revisao-espacada-'+period+'-'+start+'.txt';
   link.click();
 };
 
