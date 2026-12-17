@@ -349,3 +349,8 @@
 #login-help #sync-tip{font-size:16px;border-left:4px solid var(--teal);padding:4px 0 4px 15px}
 #login-help button{width:100%;min-height:48px;border:none;border-radius:10px;background:#12625b;color:white;font-size:18px;font-weight:700}
 #login-help button:hover{background:#094940}
+
+/* Símbolo compartilhado com o Mapa QOAM-AFN */
+.brand-badge{flex-shrink:0}
+.brand-badge img{width:48px;height:48px;object-fit:contain}
+@media(max-width:520px){.brand .brand-badge img{width:40px;height:40px}}
