@@ -10,7 +10,7 @@ Esta versão é dedicada ao cargo de Escrevente Técnico Judiciário do Tribunal
 
 - Checklist por matéria e subassunto, com busca, filtros e indicador de progresso.
 - Criação de flashcards vinculados a tópicos e subassuntos no Studia Cards.
-- Desempenho: registro de simulados e redações, notas, tempos e médias.
+- Análise de Desempenho: registro de simulados e redações, notas, tempos e médias.
 - Frequência de estudo: calendário diário e gráfico de evolução semanal das últimas 16 semanas, com dados calculados a partir das marcações de estudo.
 - Relatórios em TXT com os pontos estudados por período (semana, mês ou três meses).
 - Salvamento local, backup e restauração em JSON, além de reset seletivo do progresso.

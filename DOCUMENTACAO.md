@@ -12,7 +12,7 @@ Este repositório contém uma adaptação para Escrevente Técnico Judiciário d
 | --- | --- |
 | Matérias | Abra uma matéria, expanda os grupos, marque os tópicos e subassuntos concluídos. Use a busca e os filtros. |
 | Studia Cards | Use **+ Card** nos tópicos e subassuntos para criar flashcards vinculados. Consulte [INTEGRACAO.md](INTEGRACAO.md). |
-| Desempenho | Consulte o calendário de frequência, a curva semanal e as médias. Registre acertos, notas e tempos na área Simulado / Redação. |
+| Análise de Desempenho | Consulte o calendário de frequência, a curva semanal e as médias. Registre acertos, notas e tempos na área Simulado / Redação. |
 | Relatório | Escolha o período semanal, mensal ou trimestral e baixe os tópicos em TXT. |
 | Estudar com IA | Abre uma ferramenta externa (NotebookLM). O mapa não gera respostas de IA automaticamente. |
 | Opções | Consulte os PDFs do edital e da retificação, atualize um edital compatível, exporte ou restaure o progresso, instale o PWA ou faça um reset seletivo. |
