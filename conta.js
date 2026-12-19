@@ -7,6 +7,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
       !projetoAFN.publishableKey.startsWith('sb_publishable_')) return;
   const panel = document.createElement('dialog');
   panel.style.cssText='margin:auto;padding:20px;max-width:min(440px,94vw);border-radius:14px;background:white;color:#152a31;line-height:1.5';
+  panel.setAttribute('aria-label','Conta e sincronização');
   document.body.append(panel);
   const note=document.createElement('p');
   note.setAttribute('role','status');
@@ -22,6 +23,19 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
       finally {b.disabled=false;}
     };
     return b;
+  }
+  function showLoginHeader(){
+    const ns='http://www.w3.org/2000/svg';
+    const cloud=document.createElementNS(ns,'svg');
+    for(const [key,value] of Object.entries({'aria-hidden':'true',width:'46',height:'46',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))cloud.setAttribute(key,value);
+    cloud.style.cssText='display:block;margin-bottom:12px;color:inherit';
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d','M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 10 4 4 0 0 1 18 18M12 21V11m-4 4 4-4 4 4');
+    cloud.append(path);
+    const title=document.createElement('h2');
+    title.textContent='Salve seu progresso na nuvem';
+    title.style.cssText='font-size:1.5rem;line-height:1.2;font-weight:700;margin:0 0 12px';
+    panel.prepend(cloud,title);
   }
   const close=button('Fechar',()=>panel.close());
   const script=document.createElement('script');
@@ -148,12 +162,13 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     if(!db){note.textContent='Conta indisponível. Você pode continuar estudando localmente.';return;}
     const session=checkedResult(await db.auth.getSession()).session;
     if(!session){
-      note.textContent='Após entrar, o progresso desse navegador será salvo automaticamente na sua conta para utilização em diversos dispositivos.';
-      panel.prepend(button('Entrar com Google',async()=>{
+      showLoginHeader();
+      note.textContent='Faça login para salvar seu progresso automaticamente e sincronizá-lo com outros dispositivos.';
+      panel.insertBefore(button('Entrar com Google',async()=>{
         const redirectTo=new URL(home,location.origin);
 
         checkedResult(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectTo.href}}));
-      }));
+      }),close);
       return;
     }
     const uid=session.user.id;
@@ -274,20 +289,22 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
       if(uid)account.removeAttribute('aria-haspopup');
       else account.setAttribute('aria-haspopup','dialog');
     }
-    const notice=document.getElementById('login-help');
-    if(!notice || !notice.showModal)return;
-    if(session){if(notice.open)notice.close();return;}
-    if(event!=='INITIAL_SESSION')return;
+    // Use the same login dialog for the daily reminder and the Login button.
+    if(session || event!=='INITIAL_SESSION')return;
     const now=new Date();
     const today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
     const key='tjsp:escrevente:aviso-dialog-v2';
     try {
       if(localStorage.getItem(key)===today)return;
-      if(document.querySelector("dialog[open]"))return;
-      notice.showModal();
-      localStorage.setItem(key,today);
     } catch { return; }
-
+    // Let Supabase's auth callback finish before asking its SDK for the session.
+    setTimeout(()=>{
+      if(active || document.querySelector('dialog[open]'))return;
+      try { localStorage.setItem(key,today); } catch { return; }
+      open().catch(()=>{
+        note.textContent='Conta indisponível. Você pode continuar estudando localmente.';
+      });
+    },0);
   }));
 }
 
