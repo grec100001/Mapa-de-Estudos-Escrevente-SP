@@ -23,9 +23,8 @@ async function renderMaterials(subject) {
       req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
     });
     if(view!==materialsView)return;
-    if(!rows.length && subject.id!=='redacao')return;
+    if(!rows.length)return;
     const heading=document.createElement('h3');heading.textContent='Arquivos complementares';panel.append(heading);
-    if(!rows.length)panel.append('Adicione seu primeiro material pelo menu Opções.');
     for(const row of rows){
       const link=document.createElement('a');
       link.href=URL.createObjectURL(row.file);materialUrls.push(link.href);
@@ -33,36 +32,3 @@ async function renderMaterials(subject) {
     }
   }catch{if(view===materialsView)panel.textContent='Não foi possível carregar os arquivos complementares.';}
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  const dialog=$('materials-dialog'),form=$('materials-form'),choices=$('materials-subjects');
-  $('materials-open').onclick=()=>{
-    $('pdf-menu').open=false;form.reset();
-    choices.querySelectorAll('label').forEach(label=>label.remove());
-    for(const subject of subjects){
-      const label=document.createElement('label'),box=document.createElement('input');
-      box.type='checkbox';box.value=subject.id;box.checked=subject.id===current().id;
-      label.append(box,' '+subject.name);choices.append(label);
-    }
-    $('materials-status').textContent='';dialog.showModal();
-  };
-  $('materials-close').onclick=()=>dialog.close();
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    const ids=Array.from(choices.querySelectorAll(':checked'),box=>box.value);
-    if(!ids.length){$('materials-status').textContent='Selecione pelo menos uma matéria.';return;}
-    const files=Array.from($('materials-files').files);
-    const submit=form.querySelector('.review-primary');
-    if(submit.disabled)return;
-    submit.disabled=true;
-    try{
-      const db=await materialsStore();
-      await new Promise((resolve,reject)=>{
-        const tx=db.transaction('arquivos','readwrite');
-        tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
-        for(const file of files)tx.objectStore('arquivos').add({id:crypto.randomUUID(),subjects:ids,file});
-      });
-      form.reset();dialog.close();renderMaterials(current());
-    }catch{$('materials-status').textContent='Não foi possível salvar os arquivos neste navegador.';}
-    finally{submit.disabled=false;}
-  };
-});
