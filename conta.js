@@ -6,7 +6,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(projetoAFN.url) ||
       !projetoAFN.publishableKey.startsWith('sb_publishable_')) return;
   const panel = document.createElement('dialog');
-  panel.style.cssText='margin:auto;padding:20px;max-width:min(440px,94vw);border-radius:14px;background:white;color:#152a31;line-height:1.5';
+  panel.style.cssText='margin:auto;padding:20px;width:min(520px,calc(100% - 28px));max-width:100%;max-height:calc(100dvh - 28px);overflow-y:auto;border-radius:14px;background:white;color:#152a31;line-height:1.5';
   panel.setAttribute('aria-label','Conta e sincronização');
   document.body.append(panel);
   const note=document.createElement('p');
@@ -24,7 +24,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     };
     return b;
   }
-  function showLoginHeader(){
+  function showLoginHeader(heading='Salve seu progresso na nuvem'){
     const ns='http://www.w3.org/2000/svg';
     const cloud=document.createElementNS(ns,'svg');
     for(const [key,value] of Object.entries({'aria-hidden':'true',width:'46',height:'46',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))cloud.setAttribute(key,value);
@@ -33,7 +33,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     path.setAttribute('d','M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 10 4 4 0 0 1 18 18M12 21V11m-4 4 4-4 4 4');
     cloud.append(path);
     const title=document.createElement('h2');
-    title.textContent='Salve seu progresso na nuvem';
+    title.textContent=heading;
     title.style.cssText='font-size:1.5rem;line-height:1.2;font-weight:700;margin:0 0 12px';
     panel.prepend(cloud,title);
   }
@@ -139,6 +139,45 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     window.addEventListener('online',()=>{if(retry!==Infinity)retry=0; schedule();});
     setInterval(()=>{if(active && !document.hidden)save(db);},4000);
   });
+  async function loginGoogle(db){
+        const redirectTo=new URL(home,location.origin);
+
+        checkedResult(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectTo.href}}));
+  }
+  const dailyKey='tjsp:escrevente:boas-vindas-v1';
+  let welcomeDay='';
+  function showWelcome(db,session){
+    const now=new Date();
+    const today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
+    if(welcomeDay===today || document.querySelector('dialog[open]'))return;
+    try{if(localStorage.getItem(dailyKey)===today)return;}catch{}
+    const name=session?.user.user_metadata?.full_name;
+    const first=(typeof name==='string'?name.trim().split(/\\s+/)[0]:'')||session?.user.email?.split('@')[0]||'';
+    const welcomeNote=document.createElement('p');
+    welcomeNote.textContent=session?'Seu progresso é salvo automaticamente e sincronizado com outros dispositivos quando há conexão.':'Faça login para salvar seu progresso automaticamente e sincronizá-lo com outros dispositivos.';
+    panel.replaceChildren(welcomeNote);
+    showLoginHeader(first?'Bem-vindo, '+first.toLocaleUpperCase('pt-BR')+'!':'Bem-vindo!');
+    if(!/Mac|iPhone|iPad|iPod/.test(navigator.platform||'') && matchMedia('(min-width: 768px)').matches){
+      const hint=document.createElement('p');
+      hint.style.cssText='font-size:.8rem;line-height:1.5;margin-top:16px;padding-top:10px;border-top:1px solid var(--line);color:inherit';
+      hint.textContent='Para melhor visualização em tela cheia, pressione F11.';
+      panel.append(hint);
+    }
+    const actions=document.createElement('div');
+    actions.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:14px';
+    if(!session){
+      const google=button('Entrar com Google',async()=>{
+        if(!db){welcomeNote.textContent='Conta indisponível. Você pode continuar estudando localmente.';return;}
+        try{await loginGoogle(db);}catch{welcomeNote.textContent='Não foi possível entrar. Verifique a conexão.';}
+      });
+      actions.append(google);
+    }
+    actions.append(button('Começar',()=>panel.close()));
+    panel.append(actions);
+    panel.showModal();
+    welcomeDay=today;
+    try{localStorage.setItem(dailyKey,today);}catch{}
+  }
   async function open(){
     panel.replaceChildren(note,close);
     if(!panel.open)panel.showModal();
@@ -149,11 +188,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     if(!session){
       showLoginHeader();
       note.textContent='Faça login para salvar seu progresso automaticamente e sincronizá-lo com outros dispositivos.';
-      panel.insertBefore(button('Entrar com Google',async()=>{
-        const redirectTo=new URL(home,location.origin);
-
-        checkedResult(await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirectTo.href}}));
-      }),close);
+      panel.insertBefore(button('Entrar com Google',()=>loginGoogle(db)),close);
       return;
     }
     const uid=session.user.id;
@@ -277,23 +312,9 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
       if(uid)account.removeAttribute('aria-haspopup');
       else account.setAttribute('aria-haspopup','dialog');
     }
-    // Use the same login dialog for the daily reminder and the Login button.
-    if(session || event!=='INITIAL_SESSION')return;
-    const now=new Date();
-    const today=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
-    const key='tjsp:escrevente:aviso-dialog-v2';
-    try {
-      if(localStorage.getItem(key)===today)return;
-    } catch { return; }
-    // Let Supabase's auth callback finish before asking its SDK for the session.
-    setTimeout(()=>{
-      if(active || document.querySelector('dialog[open]'))return;
-      try { localStorage.setItem(key,today); } catch { return; }
-      open().catch(()=>{
-        note.textContent='Conta indisponível. Você pode continuar estudando localmente.';
-      });
-    },0);
+    if(event==='INITIAL_SESSION')setTimeout(()=>showWelcome(db,session),0);
   }));
+  ready.then(db=>{if(!db)showWelcome(null,null);});
 }
 
 const localAFN=key=>key.startsWith(prefix+'p:')||key.startsWith(prefix+'pratica:');
