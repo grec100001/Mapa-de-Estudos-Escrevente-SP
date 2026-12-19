@@ -429,3 +429,21 @@
 /* Daily calendar, 16 weekly columns. */
 .study-heat-grid{grid-template-columns:2.1rem repeat(var(--weeks),minmax(17px,1fr));gap:3px;min-width:calc(2.1rem + var(--weeks)*20px);max-width:435px}
 .study-heat-grid .study-heat-cell{aspect-ratio:1;height:auto;max-width:22px;justify-self:center}
+
+/* Calendário diário e curva semanal usam a mesma janela de 16 semanas. */
+.study-activity-visuals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start;margin-top:4px}
+.study-activity-calendar{min-width:0}
+.study-trend{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--raised,var(--paper))}
+.study-trend-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.study-trend-head h4{font-size:.95rem;margin:0;color:var(--ink)}
+.study-trend-svg{width:100%;height:auto;display:block;max-height:205px;overflow:visible;margin-top:6px;color:var(--glass-progress,var(--teal))}
+.study-trend-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.study-trend-axis{font-family:inherit;fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.study-trend-line{stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;vector-effect:non-scaling-stroke}
+.study-trend-hit{fill:transparent;stroke:none;pointer-events:all}
+.study-trend-point{cursor:pointer}
+.study-trend-dot{fill:var(--paper);stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.study-trend-point.is-selected .study-trend-dot,.study-trend-point:focus-visible .study-trend-dot{fill:currentColor;stroke:var(--paper);stroke-width:2;r:5}
+.study-trend-point:focus-visible{outline:none}
+.study-trend-detail{font-size:.77rem;line-height:1.45;color:var(--ink);min-height:2.2em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.study-activity-visuals{gap:8px}.study-trend{padding:8px}.study-trend-svg{margin-top:3px}}
