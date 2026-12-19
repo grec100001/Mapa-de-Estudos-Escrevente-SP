@@ -296,11 +296,12 @@ function partCount(item){
 function studyRow(group,item,reading){
   const key=JSON.stringify([filter,search,item.id]);
   const open=expanded.get(key)??Boolean(search||filter!=='all');
+  const subject=current();
   const rows=matchingParts(group,item).map(part=>
-    '<label class="point"><input type="checkbox" data-point="'+esc(part.id)+'" data-parent="'+esc(item.id)+'" '+
-    (checked.has(part.id)?'checked':'')+'><span>'+esc(part.text)+'</span></label>').join('');
+    '<div class="tj-card-row"><label class="point"><input type="checkbox" data-point="'+esc(part.id)+'" data-parent="'+esc(item.id)+'" '+
+    (checked.has(part.id)?'checked':'')+'><span>'+esc(part.text)+'</span></label>'+studiaCardLink(subject,group,item,part)+'</div>').join('');
   return '<details class="study-parts" data-key="'+esc(key)+'" '+(open?'open':'')+'><summary>'+icon('down')+
-    '<span>'+esc(item.text)+'</span><span class="gnum" title="Subtemas concluídos">'+partCount(item)+'</span></summary>'+
+    '<span>'+esc(item.text)+'</span><span class="gnum" title="Subtemas concluídos">'+partCount(item)+'</span>'+studiaCardLink(subject,group,item)+'</summary>'+
     '<div style="margin-inline-start:clamp(8px,3vw,32px);border-inline-start:2px solid #75998b">'+rows+reading+'</div></details>';
 }
 function visibleBoxes(){
@@ -317,9 +318,10 @@ function renderGroups(focusNeighbor){
       const reading=ref?'<div class="point-references"><a href="#obra-'+subject.id+'-'+item.ref+
         '" data-book>Ver referência no edital</a></div>':'';
       if(studyGuide[item.id])return studyRow(g,item,reading);
-      return '<div class="point-row"><label class="point"><input type="checkbox" data-point="'+item.id+
-        '" '+(checked.has(item.id)?'checked':'')+'><span>'+esc(item.text)+'</span></label>'+
-        practiceInputs(item)+reading+'</div>';
+      const point='<label class="point"><input type="checkbox" data-point="'+esc(item.id)+
+        '" '+(checked.has(item.id)?'checked':'')+'><span>'+esc(item.text)+'</span></label>';
+      const content=item.fields?point:'<div class="tj-card-row">'+point+studiaCardLink(subject,g,item)+'</div>';
+      return '<div class="point-row">'+content+practiceInputs(item)+reading+'</div>';
     }).join('');
     return '<details class="grp" data-group="'+g.id+'" data-key="'+key+'" '+(open?'open':'')+'><summary>'+icon('down')+'<span>'+esc(g.title)+'</span><span class="gnum" title="Pontos concluídos no tópico">'+totalDone(g.items)+' / '+g.items.length+'</span></summary>'+rows+'</details>';
   }).join('');
@@ -403,6 +405,7 @@ $('filters').addEventListener('click',e=>{
 });
 $('find').addEventListener('input',e=>{search=normalize(e.target.value);renderGroups();});
 $('groups').addEventListener('click',e=>{
+  if(e.target.closest('a.tj-card-link'))return;
   const summary=e.target.closest('summary');if(summary)expanded.set(summary.parentElement.dataset.key,!summary.parentElement.open);
 });
 $('groups').addEventListener('change',e=>{

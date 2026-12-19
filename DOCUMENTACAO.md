@@ -11,6 +11,7 @@ Este repositório contém uma adaptação para Escrevente Técnico Judiciário d
 | Área | O que fazer |
 | --- | --- |
 | Matérias | Abra uma matéria, expanda os grupos, marque os tópicos e subassuntos concluídos. Use a busca e os filtros. |
+| Studia Cards | Use **+ Card** nos tópicos e subassuntos para criar flashcards vinculados. Consulte [INTEGRACAO.md](INTEGRACAO.md). |
 | Desempenho | Consulte o calendário de frequência, a curva semanal e as médias. Registre acertos, notas e tempos na área Simulado / Redação. |
 | Relatório | Escolha o período semanal, mensal ou trimestral e baixe os tópicos em TXT. |
 | Estudar com IA | Abre uma ferramenta externa (NotebookLM). O mapa não gera respostas de IA automaticamente. |
@@ -54,6 +55,7 @@ Aplicação estática construída em HTML, CSS e JavaScript, hospedável no GitH
 | `programa.js` | Configuração `EXAM` e parser específico do edital TJSP. |
 | `painel.js` | Checklist, subassuntos, progresso, relatórios, simulados e backups. |
 | `study-activity.js` | Cálculo das métricas, calendário e curva semanal. |
+| `studia-link.js` | Links de criação de flashcards para o Studia Cards com namespace próprio do TJSP. |
 | `edital.js`, `pdfjs/` | Extração de texto, validação e armazenamento local de editais importados. |
 | `materiais.js` | Recursos e materiais complementares. |
 | `reset-progress.js` | Reset seletivo, com confirmação. |
@@ -72,7 +74,7 @@ Os arquivos PDF públicos, materiais remotos e o módulo de extração PDF.js n�
 
 - `localStorage`: marcações e treinos ficam no navegador, usando o prefixo `mapa-tjsp-escrevente:v1:`. O formato de uma marcação concluída pode conter uma data (`1@AAAA-MM-DD`); o valor antigo `1` representa uma conclusão sem data.
 - `IndexedDB`: armazena a edição importada e seu PDF.
-- O JSON exportado pelo menu inclui as marcações (com as datas disponíveis) e registros de simulados e redações. Não inclui os PDFs importados nem substitui uma cópia dos materiais complementares.
+- O JSON exportado pelo menu inclui as marcações (com as datas disponíveis) e registros de simulados e redações. Não inclui os PDFs importados nem substitui uma cópia dos materiais complementares. Os cartões e baralhos do Studia Cards são armazenados separadamente; exporte a coleção no próprio Studia.
 - Resetar marcações também zera a frequência. Resetar somente frequência remove datas, preservando marcações. É possível resetar separadamente os simulados e redações. Faça backup antes de resetar.
 - O modo local não é uma conta de usuário separada: as pessoas que compartilham o mesmo perfil de navegador podem acessar os dados salvos nele. Faça backups antes de trocar de conta, limpar dados ou restaurar uma cópia.
 - O login usa Supabase Auth (Google, PKCE). A sincronização envia marcações e treinos, não o PDF importado. O aplicativo compara a revisão da cópia remota e pode pausar o envio em caso de conflito. Compare as versões antes de escolher enviar ou receber no aparelho.
@@ -122,7 +124,7 @@ const INITIAL_GRID = [
 3. **Configure a prova:** ajuste `EXAM` em `programa.js` (nome, edição, PDF, matérias, quantidades, duração e redação). Revise também as fórmulas, critérios eliminatórios, notas máximas, textos explicativos e a quantidade de simulados em `painel.js` e `index.html`. Nem todas as regras são parametrizadas; não use automaticamente as regras do TJSP para outra banca.
 4. **Organize os subassuntos:** adapte `studyGuide` em `painel.js` e os materiais em `materiais.js`, removendo referências que não pertencem ao novo concurso.
 5. **Atualize os PDFs e o parser:** substitua arquivos e links do edital e da retificação. Adapte `parseTJSP` em `programa.js` e a validação em `edital.js` à estrutura e às regras do novo edital. Para PDF digitalizado, obtenha uma cópia com OCR antes da importação. Alternativamente, mantenha somente uma grade inicial revisada manualmente e desative a importação até que o novo parser esteja pronto.
-6. **Separe os dados:** troque o prefixo local, o nome do IndexedDB, as chaves de tema e de boas-vindas, a identidade/namespace de autenticação, o identificador `app`, o caminho de retorno e o formato/nome de backup. Não misture backups de concursos diferentes.
+6. **Separe os dados:** troque o prefixo local, o nome do IndexedDB, as chaves de tema e de boas-vindas, a identidade/namespace de autenticação, o identificador `app`, o caminho de retorno e o formato/nome de backup. Não misture backups de concursos diferentes. Se reutilizar a integração com Studia Cards, personalize o namespace dos tópicos conforme [INTEGRACAO.md](INTEGRACAO.md).
 7. **Individualize a instalação PWA:** configure nome, ícones, `id`, `start_url` e `scope` do manifesto, o prefixo do cache do service worker e a lista de recursos estáticos. Em GitHub Pages, cada mapa no mesmo domínio precisa ter seu próprio caminho e identidade de instalação. Revise também a política de segurança (CSP) e os domínios autorizados.
 8. **Valide e publique:** teste a lista, subassuntos, cálculos, frequência, relatórios, importação e rejeição de edital incompatível, backups, reset, temas, mobile, sincronização e uso offline. Confira as regras do edital oficial antes de divulgar.
 
@@ -135,7 +137,7 @@ O importador desta versão aceita editais completos, com texto selecionável e e
 Os testes de frequência e geometria da curva podem ser executados com Node.js:
 
 ```bash
-node --test tests/study-activity.test.cjs
+node --test tests/*.test.cjs
 ```
 
 Ao alterar arquivos estáticos usados offline, ajuste a versão/referência no HTML e a lista/versão do cache em `sw.js`. Confira que o aplicativo abre com conexão e depois offline sem armazenar respostas de autenticação ou dados da API no cache público.
