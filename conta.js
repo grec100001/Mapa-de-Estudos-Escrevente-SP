@@ -54,34 +54,23 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
   const account=document.getElementById('conta-afn');
   const baseKey='afn-sync-base:'+app;
   let active=null, busy=false, last='', retry=0;
-  const footer=document.getElementById('saved');
-  function updateFooter(message){
-    if(!footer || footer.textContent.startsWith('Salvamento indisponível'))return;
-    const local='Progresso salvo neste navegador';
-    let text=local;
-    if(active){
-      if(message==='Salvo na nuvem')text='Progresso salvo na nuvem';
-      else if(message.startsWith('Sincronização pausada'))text=local+' · sincronização pausada';
-      else if(message.startsWith('Envio pendente'))text=local+' · envio pendente';
-      else if(message==='Salvando…')text='Salvando progresso na nuvem…';
-      else if(message==='Verificando progresso…')text=message;
-      else if(message==='Salvamento automático ativo')text='Salvamento automático na nuvem ativo';
-    }
-    if(footer.textContent!==text)footer.textContent=text;
+  let syncMessage='';
+  function show(message){
+    syncMessage=message;
+    if(!status || status.dataset.localStorageError==='true')return;
+    const text=message || 'Salvo neste navegador';
+    if(status.textContent!==text)status.textContent=text;
   }
   function checkLocal(){
     if(!active || retry===Infinity)return;
     try{
-      if(JSON.stringify(snapshot())!==last)updateFooter('Envio pendente');
-      else updateFooter(status.textContent);
-    }catch{updateFooter('Envio pendente');}
+      if(JSON.stringify(snapshot())!==last && syncMessage!=='Salvando…'){
+        show('Envio pendente · nova tentativa automática');
+      }
+    }catch{show('Envio pendente · nova tentativa automática');}
   }
   for(const event of ['change','input','storage']){
     window.addEventListener(event,()=>queueMicrotask(checkLocal),true);
-  }
-  function show(message){
-    if(!message.startsWith('Não foi possível sair'))updateFooter(message);
-    if(status && status.textContent!==message)status.textContent=message;
   }
   function remember(uid,revision,data){
     localStorage.setItem(baseKey,JSON.stringify({uid,revision}));
@@ -100,7 +89,7 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     try {
       const data=snapshot(), encoded=JSON.stringify(data);
       if(encoded===last){
-        if(status.textContent==='Salvando…'||status.textContent.startsWith('Envio pendente')){
+        if(syncMessage==='Salvando…'||syncMessage.startsWith('Envio pendente')){
           show(data.length?'Salvo na nuvem':'Salvamento automático ativo');
         }
         return;
@@ -149,10 +138,6 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     document.addEventListener('visibilitychange',()=>save(db));
     window.addEventListener('online',()=>{if(retry!==Infinity)retry=0; schedule();});
     setInterval(()=>{if(active && !document.hidden)save(db);},4000);
-    if(status){
-      status.title='Ver detalhes da sincronização';
-      status.onclick=showDetails;
-    }
   });
   async function open(){
     panel.replaceChildren(note,close);
@@ -242,6 +227,10 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
     toggleMenu(false);
     open().catch(()=>note.textContent='Não foi possível consultar a conta. Verifique a conexão.');
   }
+  if(status){
+    status.title='Ver detalhes da sincronização';
+    status.onclick=showDetails;
+  }
   account.hidden=false;
   account.onclick=()=>{
     document.getElementById('pdf-menu')?.removeAttribute('open');
@@ -279,7 +268,6 @@ async function iniciarConta({app, snapshot, apply, describe, home}) {
       retry=0;
       last='';
       show(uid?'Verificando progresso…':'');
-      if(status)status.hidden=!uid;
       if(uid)setTimeout(()=>save(db),0);
     }
     if(account){
