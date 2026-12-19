@@ -26,7 +26,9 @@ const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<'
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
 const prefix = 'mapa-tjsp-escrevente:v1:';
 function storageError(){
-  $('saved').textContent='Salvamento indisponível neste navegador';
+  const status=$('afn-sync');
+  status.dataset.localStorageError='true';
+  status.textContent='Salvamento indisponível neste navegador';
 }
 function read(key){
   try {return localStorage.getItem(prefix+key);}
