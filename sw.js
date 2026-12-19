@@ -1,6 +1,6 @@
 // Cache public application files only, scoped to this map. No auth responses, user data or remote APIs.
 const PREFIX="escrevente-offline-";
-const CACHE=PREFIX+'v3-pwa-id';
+const CACHE=PREFIX+'v4-welcome-style';
 const BASE=new URL(self.registration.scope);
 const SHELL=new URL('index.html',BASE).href;
 const FILES=[
@@ -23,7 +23,7 @@ const FILES=[
   "painel.js?v=reset1",
   "reset-progress.js?v=1",
   "edital.js?v=dicas1",
-  "conta.js?v=lote-status1"
+  "conta.js?v=welcome2"
 ];
 const PATHS=new Set(FILES.map(file=>new URL(file,BASE).pathname));
 self.addEventListener('install',event=>{
