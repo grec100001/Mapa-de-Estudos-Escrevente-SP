@@ -354,3 +354,45 @@
 .brand-badge{flex-shrink:0}
 .brand-badge img{width:48px;height:48px;object-fit:contain}
 @media(max-width:520px){.brand .brand-badge img{width:40px;height:40px}}
+
+/* Banner do TJSP mais compacto, mantendo a imagem e a identificação do edital. */
+.hero{min-height:148px;margin:18px 0 14px}
+.hero-copy{padding:20px 30px}
+.hero h1{font-size:clamp(33px,3.6vw,50px);margin:7px 0 4px}
+@media(max-width:760px){.hero{min-height:138px;margin-top:14px}.hero-copy{padding:18px 22px}.hero h1{font-size:34px}}
+@media(max-width:520px){.hero{min-height:140px}.hero-copy{padding:15px 14px}.hero h1{font-size:30px}}
+
+/* Frequência de estudo: calendário por semana, com totais e detalhes por dia. */
+.perf-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.65rem 1.2rem;flex-wrap:wrap}
+.perf-top h2{margin:0}
+.perf-top .perf-formula{max-width:min(100%,29rem);margin:0 0 0 auto}
+.perf-heading{margin:.45rem 0 .65rem}
+.study-activity{--heat-0:var(--raised,#e8efea);--heat-1:#a7d9b5;--heat-2:#60b982;--heat-3:#278b57;--heat-4:#12633e;margin:.4rem 0 1.2rem;border:1px solid var(--line);border-radius:12px;background:var(--paper,#fff);padding:clamp(10px,1.8vw,18px);min-width:0}
+.study-activity-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px}
+.study-activity-head h3{margin:0;font-size:1.05rem}
+.study-muted,.study-heat-caption,.study-heat-detail{color:var(--muted);font-size:.77rem;line-height:1.45}
+.study-activity-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.study-activity-metric{background:var(--raised,#f0f5f0);border-radius:7px;padding:7px 9px;min-width:0}
+.study-activity-metric span{display:block;color:var(--muted);font-size:.72rem;line-height:1.25;overflow-wrap:anywhere}
+.study-activity-metric strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px}
+.study-heat-scroll{max-width:100%;overflow-x:auto;padding:3px 2px 5px}
+.study-heat-grid{display:grid;grid-template-columns:2.1rem repeat(var(--weeks),minmax(22px,1fr));gap:4px;align-items:center;min-width:calc(2.1rem + var(--weeks)*26px);max-width:650px}
+.study-heat-label,.study-heat-date,.study-heat-total{font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1}
+.study-heat-date,.study-heat-total{text-align:center;white-space:nowrap}
+.study-heat-date{font-size:.61rem}
+.study-heat-total{font-weight:700;color:var(--ink);overflow-wrap:anywhere;white-space:normal}
+.study-heat-cell{display:block;width:100%;height:clamp(15px,1.65vw,22px);padding:0;border:1px solid #738e7d24;border-radius:4px;background:var(--heat-0)}
+.study-heat-cell[data-level="1"]{background:var(--heat-1)}
+.study-heat-cell[data-level="2"]{background:var(--heat-2)}
+.study-heat-cell[data-level="3"]{background:var(--heat-3)}
+.study-heat-cell[data-level="4"]{background:var(--heat-4)}
+.study-heat-cell:disabled{opacity:.35;cursor:default}
+.study-heat-today{outline:1px solid var(--teal);outline-offset:1px}
+.study-heat-legend{display:flex;justify-content:flex-end;align-items:center;gap:4px;color:var(--muted);font-size:.68rem;margin:.35rem 0}
+.study-heat-legend .study-heat-cell{width:12px;height:12px}
+.study-heat-detail{min-height:1.25rem;padding:5px 0;color:var(--ink)}
+.study-heat-caption{margin:3px 0 0}
+:root[data-tema="escuro"] .study-activity,:root[data-tema="matrix"] .study-activity{--heat-0:#20352b;--heat-1:#285b3b;--heat-2:#318654;--heat-3:#4ebd79;--heat-4:#96edaa}
+:root[data-tema="dark"] .study-activity{--heat-0:#484848;--heat-1:#606060;--heat-2:#858585;--heat-3:#b5b5b5;--heat-4:#eee}
+@media(max-width:760px){.perf-top .perf-formula{max-width:100%;margin:0;text-align:left}.study-activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.study-activity-metric{padding:6px}.study-activity-metric strong{font-size:1rem}}
