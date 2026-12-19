@@ -8,10 +8,10 @@
 <title>Mapa de Estudos · TJSP · Escrevente</title>
 <link rel="icon" href="./studia-mapa.png" type="image/png">
 <script src="./tema.js"></script>
-<link rel="stylesheet" href="./estilo.css?v=marca-afn1">
-<script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js?v=consulta1"></script><script defer src="./painel.js"></script>
+<link rel="stylesheet" href="./estilo.css?v=lote-atividade2">
+<script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js?v=consulta1"></script><script defer src="./study-activity.js?v=1"></script><script defer src="./painel.js?v=lote-atividade2"></script>
 <script defer src="./edital.js?v=dicas1"></script>
-<script defer src="./conta.js?v=login-nuvem1"></script>
+<script defer src="./conta.js?v=lote-status1"></script>
 </head>
 <body>
 <a class="skip" href="#checklist">Ir para a lista de estudo</a>
@@ -42,7 +42,7 @@
     </details>
     </div>
   </div>
-  <div class="wrap" style="text-align:right"><button hidden type="button" id="afn-sync" aria-live="polite" style="background:transparent;border:0;padding:0 0 9px;font-size:13px"></button></div>
+  <div class="wrap" style="text-align:right"><button type="button" id="afn-sync" aria-live="polite" style="background:transparent;border:0;padding:0 0 9px;font-size:13px">Salvo neste navegador</button></div>
 </header>
 <main class="wrap">
 <section class="hero" aria-labelledby="title"><div class="art"></div><div class="hero-copy"><div class="exam"><span></span><b id="exam-year">TJSP · Edital 02/2026</b></div><h1 id="title">Escrevente Técnico Judiciário</h1></div></section>
@@ -67,7 +67,7 @@
 <nav id="side-list" aria-label="Matérias do programa"></nav><button type="button" id="performance-open" aria-controls="performance"><span class="bar-icon" aria-hidden="true"><i></i><i></i><i></i></span>Desempenho</button>
 </div>
 </aside>
-<section id="performance" class="panel study" hidden aria-labelledby="performance-title"><h2 id="performance-title" tabindex="-1">Desempenho</h2>
+<section id="performance" class="panel study" hidden aria-labelledby="performance-title"><div class="perf-top"><h2 id="performance-title" tabindex="-1">Desempenho</h2><div class="perf-formula"><strong>Nota objetiva</strong><div>10 × total de acertos ÷ 70</div><small>Todos os itens têm o mesmo peso. A redação é eliminatória e tem nota própria de 0 a 40.</small></div></div>
 <div id="charts"></div></section>
 <section id="checklist" class="panel study" aria-labelledby="subject" tabindex="-1">
 <div class="study-head"><div class="subject-line"><div class="subject-icon" id="subject-icon"></div><div><div class="kicker" id="scope"></div><h2 id="subject" tabindex="-1"></h2></div></div>
@@ -76,7 +76,7 @@
 <label class="search"><i data-icon="search"></i><input id="find" type="search" placeholder="Buscar na matéria" aria-label="Buscar na matéria"></label></div>
 <div id="groups"></div>
 <div id="bibliografia"></div><section id="materials-list"></section>
-<div class="footnote"><span><i data-icon="save"></i><span id="saved" role="status">Progresso salvo neste navegador</span></span><a id="page-ref" target="_blank" rel="noopener"></a></div>
+<div class="footnote"><a id="page-ref" target="_blank" rel="noopener"></a></div>
 </section></div>
 <dialog id="import-dialog" aria-labelledby="import-title">
   <div class="review-heading"><h2 id="import-title">Atualizar edital</h2><button type="button" class="review-secondary" id="import-close">Fechar</button></div>
@@ -115,5 +115,5 @@
 <noscript>Ative o JavaScript no navegador para usar o checklist.</noscript>
 <div class="sr" id="announce" role="status" aria-live="polite"></div>
 </main>
-<footer class="site-credit wrap">Mapa de Estudos · TJSP · Escrevente · 2026 • Desenvolvido por Gabriel Richards Evangelista do Carmo</footer>
+<footer class="site-credit wrap">Mapa de Estudos · TJSP · Escrevente · 2026</footer>
 </body></html>

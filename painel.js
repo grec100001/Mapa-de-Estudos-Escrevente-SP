@@ -26,7 +26,9 @@ const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<'
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
 const prefix = 'mapa-tjsp-escrevente:v1:';
 function storageError(){
-  $('saved').textContent='Salvamento indisponível neste navegador';
+  const status=$('afn-sync');
+  status.dataset.localStorageError='true';
+  status.textContent='Salvamento indisponível neste navegador';
 }
 function read(key){
   try {return localStorage.getItem(prefix+key);}
@@ -552,6 +554,7 @@ function installEdition(edition) {
   filter='all'; search='';
   restoreProgress();
   render();
+  if (!$('performance').hidden) drawCharts();
   if (oldPdf.startsWith('blob:')) URL.revokeObjectURL(oldPdf);
 }
 
@@ -670,15 +673,39 @@ function performanceTable(label,rows){
   return '<table class="perf-table" aria-label="'+label+'"><thead><tr><th scope="col">'+label+
     '</th><th scope="col">Média</th><th scope="col">Tempo médio</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
+function studyCompletionRecords(){
+  const records=new Map();
+  function record(id,value,subject){
+    if(!isComplete(value))return;
+    records.set(id,{id,day:value==='1'?null:value.slice(2),subject:subject.name});
+  }
+  function parentRecord(item,subject){
+    const value=read('p:'+item.id);
+    if(value!==null)record(item.id,value,subject);
+    else if(item.previousId)record(item.previousId,read('p:'+item.previousId),subject);
+  }
+  for(const subject of subjects)for(const group of subject.groups)for(const item of group.items){
+    const parts=studyParts(item);
+    if(parts.length){
+      const rows=parts.map(part=>[part.id,read('p:'+part.id)]);
+      for(const [id,value] of rows)record(id,value,subject);
+      // An inherited parent completion without independent leaf marks is counted once.
+      if(rows.some(([,value])=>value===null))parentRecord(item,subject);
+    }else parentRecord(item,subject);
+  }
+  return [...records.values()];
+}
+
 function drawCharts(){
   const data=performanceData(practiceGroups);
   const overall=chartRow('Média da objetiva',data.objectiveScore,10,data.totalTime)+
     data.exams.map(e=>chartRow(e.title,e.objectiveScore,10,e.totalTime)).join('');
   const subjects=data.subjects.map(s=>chartRow(s.name,s.score,s.limit,s.time)).join('');
   $('charts').innerHTML='<div class="perf-heading"><p class="perf-count">Simulados considerados <strong>'+data.exams.length+'</strong></p>'+
-    '<div class="perf-formula"><strong>Nota objetiva</strong><div>10 × total de acertos ÷ 70</div><small>Todos os itens têm o mesmo peso. A redação é eliminatória e tem nota própria de 0 a 40.</small></div></div><section><h3>Por simulado</h3>'+
+    '</div><div id="study-activity"></div><section><h3>Por simulado</h3>'+
     performanceTable('Prova',overall)+'</section><section><h3>Por matéria</h3>'+
     performanceTable('Matéria',subjects)+'</section><p class="perf-caption">A nota e o tempo médios usam os registros disponíveis. Para calcular a nota, informe os acertos de todos os blocos. Para calcular o tempo total, informe os tempos da objetiva e da redação. Notas são exibidas com até duas casas decimais.</p>';
+  renderStudyActivity($('study-activity'),studyCompletionRecords());
 }
 
 $('performance-open').onclick=()=>{
