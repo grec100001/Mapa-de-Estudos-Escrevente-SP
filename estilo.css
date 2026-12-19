@@ -447,3 +447,16 @@
 .study-trend-point:focus-visible{outline:none}
 .study-trend-detail{font-size:.77rem;line-height:1.45;color:var(--ink);min-height:2.2em;margin:4px 0 0;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.study-activity-visuals{gap:8px}.study-trend{padding:8px}.study-trend-svg{margin-top:3px}}
+
+/* Studia Cards: independent links at the end of each topic/subtopic. */
+.tj-card-row{display:flex;align-items:center;gap:8px;min-width:0}
+.tj-card-row .point{flex:1;min-width:0;padding-inline-end:4px}
+.tj-card-row .point>span{min-width:0;overflow-wrap:anywhere}
+.study-parts .tj-card-row+.tj-card-row{border-top:1px solid var(--line)}
+.tj-card-link{flex:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;color:var(--teal);font-size:.82rem;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:6px 8px;border-radius:6px}
+.tj-card-row>.tj-card-link{margin-inline-end:18px}
+.study-parts>summary>.tj-card-link{padding-inline:5px}
+.study-parts>summary>span:not(.gnum){min-width:0;overflow-wrap:anywhere}
+.tj-card-link:hover{background:var(--raised,var(--pale));color:var(--teal)}
+@media(max-width:760px){.tj-card-row{gap:3px}.tj-card-row>.tj-card-link{margin-inline-end:6px}.tj-card-link{min-height:44px;min-width:52px;padding:6px 4px}}
+@media(max-width:520px){.study-parts>summary{gap:5px}.study-parts>summary>.gnum{font-size:.67rem;padding-inline:4px}.tj-card-row .point{padding-inline-end:0}}

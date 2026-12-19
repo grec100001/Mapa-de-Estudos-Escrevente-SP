@@ -121,7 +121,7 @@ test('render preserves both the daily calendar and weekly graph in the same sect
 test('offline resources and HTML are versioned together',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-  for(const ref of ['estilo.css?v=wave1','study-activity.js?v=wave1']){
+  for(const ref of ['estilo.css?v=card1','study-activity.js?v=wave1']){
     assert.ok(html.includes(ref));assert.ok(sw.includes(ref));
   }
 });
