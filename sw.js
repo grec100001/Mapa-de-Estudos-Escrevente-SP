@@ -1,11 +1,11 @@
 // Cache public application files only, scoped to this map. No auth responses, user data or remote APIs.
 const PREFIX="escrevente-offline-";
-const CACHE=PREFIX+'v2-daily16';
+const CACHE=PREFIX+'v3-pwa-id';
 const BASE=new URL(self.registration.scope);
 const SHELL=new URL('index.html',BASE).href;
 const FILES=[
   "index.html",
-  "manifest.webmanifest",
+  "manifest.webmanifest?v=pwa-id2",
   "pwa-icon-192.png",
   "pwa-icon-512.png",
   "roboto.woff2",
