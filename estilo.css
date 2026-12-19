@@ -396,3 +396,32 @@
 :root[data-tema="dark"] .study-activity{--heat-0:#484848;--heat-1:#606060;--heat-2:#858585;--heat-3:#b5b5b5;--heat-4:#eee}
 @media(max-width:760px){.perf-top .perf-formula{max-width:100%;margin:0;text-align:left}.study-activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.study-activity-metric{padding:6px}.study-activity-metric strong{font-size:1rem}}
+
+/* Confirmation for selectively resetting progress. */
+#reset-progress-dialog{margin:auto;width:min(30rem,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:clamp(18px,4vw,26px);border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 18px 64px #0005}
+#reset-progress-dialog::backdrop{background:#061619a6}
+#reset-progress-dialog h2{font-size:1.4rem;font-weight:700}
+#reset-progress-dialog p{margin:.75rem 0;line-height:1.5;font-size:.95rem}
+#reset-progress-form fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:1rem 0;background:var(--raised,var(--paper))}
+#reset-progress-form label{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+#reset-progress-form input{width:18px;height:18px;flex:none;accent-color:var(--teal)}
+#reset-progress-form .reset-warning{border-left:3px solid #bc4b32;padding-left:10px;font-weight:700}
+#reset-progress-status:empty{display:none}
+.reset-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#reset-progress-confirm{padding:10px 12px;border-radius:8px;background:#a72f3c;color:#fff;font-weight:700}
+#reset-progress-confirm:disabled{opacity:.45;cursor:not-allowed}
+
+#reset-progress-form label{flex-wrap:wrap}#reset-progress-form label small{color:var(--muted);font-size:.77rem}
+
+/* Frequency by week */
+.study-week-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:8px 4px;max-width:100%;align-items:start}
+.study-week{display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0}.study-week .study-heat-cell{width:100%;max-width:28px;height:clamp(16px,2vw,23px);border-radius:4px}.study-week .study-heat-date{font-size:.62rem;white-space:nowrap}
+@media(max-width:900px){.study-week-grid{grid-template-columns:repeat(12,minmax(0,1fr))}}@media(max-width:540px){.study-week-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 5px}}
+
+#install-dialog{margin:auto;width:min(30rem,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:clamp(18px,4vw,26px);border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 18px 64px #0005}
+#install-dialog::backdrop{background:#061619a6}
+#install-dialog h2{font-size:1.4rem;font-weight:700}
+#install-dialog p,#install-dialog li{font-size:.9rem;line-height:1.45}#install-dialog p{margin:.75rem 0}
+#install-dialog ul{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:7px}
+.install-features{border-top:1px solid var(--line);padding-top:10px}.install-features h3{font-size:.95rem;margin:6px 0}.install-yes,.install-no{font-weight:700;margin-right:5px}.install-yes{color:var(--teal)}.install-no{color:#b8483f}
+#install-app:disabled{opacity:.6;cursor:default}.install-menu-hint{margin:0;padding:0 12px 8px;color:var(--muted);font-size:.75rem}

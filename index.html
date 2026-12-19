@@ -6,11 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153d45">
 <title>Mapa de Estudos · TJSP · Escrevente</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./pwa-icon-192.png">
 <link rel="icon" href="./studia-mapa.png" type="image/png">
 <script src="./tema.js"></script>
-<link rel="stylesheet" href="./estilo.css?v=lote-atividade2">
+<script defer src="./install-app.js?v=1"></script>
+<link rel="stylesheet" href="./estilo.css?v=reset1">
 <link rel="stylesheet" href="./glass.css?v=1">
-<script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js?v=consulta1"></script><script defer src="./study-activity.js?v=1"></script><script defer src="./painel.js?v=lote-atividade2"></script>
+<script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js?v=consulta1"></script><script defer src="./study-activity.js?v=weekly1"></script><script defer src="./painel.js?v=reset1"></script><script defer src="./reset-progress.js?v=1"></script>
 <script defer src="./edital.js?v=dicas1"></script>
 <script defer src="./conta.js?v=lote-status1"></script>
 </head>
@@ -39,6 +42,9 @@
         <div class="option-help"><button id="update-pdf" type="button" aria-describedby="update-pdf-hint" aria-haspopup="dialog">Atualizar edital</button><small class="option-hint" id="update-pdf-hint">Use o edital completo com texto selecionável. Mudanças no formato exigem conferência antes da importação.</small></div>
         <button id="backup-save" type="button">Salvar progresso localmente</button>
         <button id="backup-restore" type="button">Restaurar progresso</button>
+        <button id="install-app" type="button" aria-haspopup="dialog">Instalar aplicativo</button>
+        <p class="install-menu-hint">Abra em uma janela própria.</p>
+        <button id="reset-progress-open" type="button" aria-haspopup="dialog">Resetar progresso</button>
       </div>
     </details>
     </div>
@@ -112,6 +118,40 @@
   <label for="backup-file">Arquivo de backup</label>
   <input id="backup-file" type="file" accept=".json,application/json">
   <p id="backup-status" role="status"></p>
+</dialog>
+<dialog id="reset-progress-dialog" aria-labelledby="reset-progress-title">
+  <h2 id="reset-progress-title">Resetar progresso</h2>
+  <p>Selecione o que deseja resetar. Os demais dados serão mantidos.</p>
+  <form id="reset-progress-form">
+    <fieldset>
+      <legend class="sr">Dados a resetar</legend>
+      <label><input type="checkbox" value="marks"> Marcações de estudo <small>(também zera a frequência)</small></label>
+      <label><input type="checkbox" value="practice"> Simulados e redações</label>
+      <label><input type="checkbox" value="activity"> Frequência de estudo <small>(remove datas, mantém marcações)</small></label>
+    </fieldset>
+    <p class="reset-warning">Este procedimento é irreversível. Se estiver conectado, as alterações poderão ser sincronizadas na nuvem.</p>
+    <p id="reset-progress-status" role="alert"></p>
+    <div class="reset-actions"><button type="button" id="reset-progress-cancel" class="review-secondary">Cancelar</button><button type="submit" id="reset-progress-confirm" disabled>Resetar selecionados</button></div>
+  </form>
+</dialog>
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <h2 id="install-title">Instalar aplicativo</h2>
+  <p>Instale como aplicativo web pelo seu navegador:</p>
+  <ul>
+    <li><strong>Firefox:</strong> use o botão de aplicativos web na barra de endereços, quando disponível.</li>
+    <li><strong>Chrome ou Edge:</strong> use o ícone de instalação na barra de endereços ou a opção de instalar o site no menu.</li>
+    <li><strong>Outros navegadores:</strong> procure a opção de instalar ou adicionar à tela inicial.</li>
+  </ul>
+  <section class="install-features">
+    <h3>Disponível sem internet</h3>
+    <ul><li><span class="install-yes">✓</span> Abrir o mapa após o primeiro acesso online e preparação offline</li>
+    <li><span class="install-yes">✓</span> Consultar e marcar matérias</li>
+    <li><span class="install-yes">✓</span> Registrar simulados e redações, consultar o desempenho local</li></ul>
+    <h3>Requer conexão</h3>
+    <ul><li><span class="install-no">✕</span> Primeiro acesso, atualizações e PDFs não disponíveis localmente</li>
+    <li><span class="install-no">✕</span> Login com Google e sincronização na nuvem</li></ul>
+  </section>
+  <form method="dialog" class="reset-actions"><button class="review-primary">Fechar</button></form>
 </dialog>
 <noscript>Ative o JavaScript no navegador para usar o checklist.</noscript>
 <div class="sr" id="announce" role="status" aria-live="polite"></div>

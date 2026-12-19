@@ -531,7 +531,7 @@ $('backup-file').addEventListener('change', async event => {
 });
 
 window.addEventListener('storage',e=>{
-  if (e.key !== null && !e.key.startsWith(prefix + 'p:')) return;
+  if (e.key !== null && !['p:','pratica:'].some(part=>e.key.startsWith(prefix+part))) return;
   restoreProgress();
   renderStats();renderGroups();
   if (!$('performance').hidden) drawCharts();
