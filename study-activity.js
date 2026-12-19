@@ -56,28 +56,40 @@ function renderStudyActivity(container,records){
   section.append(metrics);
   const scroll=create('div','study-heat-scroll');
   const grid=create('div','study-heat-grid');
-  grid.className='study-week-grid';
+  grid.style.setProperty('--weeks',String(data.weeks.length));
+  grid.setAttribute('aria-label','Calendário diário de '+data.weeks.length+' semanas');
+  grid.append(create('span','study-heat-label',''));
+  data.weeks.forEach((week,i)=>{
+    const label=create('span','study-heat-date',i%3===0||i===data.weeks.length-1?shortDate(week.cells[0].key):'');
+    label.title='Semana de '+fullDate(week.cells[0].key);
+    grid.append(label);
+  });
   const detail=create('p','study-heat-detail');
   detail.setAttribute('aria-live','polite');
-  function showWeek(week){
-    const subjects=new Map();
-    for(const cell of week.cells)for(const [name,count] of cell.subjects)subjects.set(name,(subjects.get(name)||0)+count);
-    const names=[...subjects].sort((a,b)=>b[1]-a[1]).map(([name,count])=>name+': '+count).join(' · ');
-    const active=week.cells.filter(cell=>cell.count>0).length;
-    detail.textContent=fullDate(week.cells[0].key)+' a '+fullDate(week.cells.at(-1).key)+' — '+week.total+' ponto(s) · '+active+' dia(s) ativo(s)'+(names?' · '+names:'');
+  function showDay(cell){
+    const subjects=[...cell.subjects].sort((a,b)=>b[1]-a[1]).map(([name,count])=>name+': '+count).join(' · ');
+    detail.textContent=fullDate(cell.key)+' — '+cell.count+(cell.count===1?' ponto concluído':' pontos concluídos')+(subjects?' · '+subjects:'');
   }
-  data.weeks.forEach((week,i)=>{
-    const group=create('div','study-week');
-    const button=create('button','study-heat-cell');
-    button.type='button';button.dataset.level=String(studyHeatLevel(week.total));
-    button.title=fullDate(week.cells[0].key)+' a '+fullDate(week.cells.at(-1).key)+' · '+week.total+' ponto(s)';
-    button.setAttribute('aria-label',button.title);
-    button.addEventListener('click',()=>showWeek(week));
-    button.addEventListener('focus',()=>showWeek(week));
-    if(i===data.weeks.length-1)button.classList.add('study-heat-today');
-    group.append(button,create('span','study-heat-date',shortDate(week.cells[0].key)));
-    grid.append(group);
+  ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach((label,d)=>{
+    grid.append(create('span','study-heat-label',label));
+    for(const week of data.weeks){
+      const cell=week.cells[d];
+      const button=create('button','study-heat-cell');
+      button.type='button';
+      button.dataset.level=String(studyHeatLevel(cell.count));
+      button.disabled=cell.future;
+      button.title=fullDate(cell.key)+(cell.future?' · data futura':' · '+cell.count+' ponto(s)');
+      button.setAttribute('aria-label',button.title);
+      if(!cell.future){
+        button.addEventListener('click',()=>showDay(cell));
+        button.addEventListener('focus',()=>showDay(cell));
+      }
+      if(cell.key===data.today)button.classList.add('study-heat-today');
+      grid.append(button);
+    }
   });
+  grid.append(create('span','study-heat-label','Total'));
+  data.weeks.forEach(week=>grid.append(create('span','study-heat-total',week.total)));
   scroll.append(grid);
   section.append(scroll);
   const legend=create('div','study-heat-legend');
@@ -85,8 +97,8 @@ function renderStudyActivity(container,records){
   for(let level=0;level<5;level++){const swatch=create('i','study-heat-cell');swatch.dataset.level=String(level);swatch.title=['0','1–2','3–5','6–9','10+'][level]+' pontos';legend.append(swatch);}
   legend.append(create('span','','Mais'));
   section.append(legend,detail);
-  showWeek(data.weeks.at(-1));
-  const caption='Cada quadrado representa uma semana. Selecione uma semana para ver os pontos e dias ativos. A média inclui a semana atual.'+(data.undated?' '+data.undated+' marcações sem data ficam fora da contagem.':'');
+  showDay(data.weeks.at(-1).cells.find(cell=>cell.key===data.today));
+  const caption='Cada quadrado representa um dia, organizado em 16 semanas. Selecione um dia para ver os pontos concluídos por matéria. A média inclui a semana atual.'+(data.undated?' '+data.undated+' marcações sem data ficam fora da contagem.':'');
   section.append(create('p','study-heat-caption',caption));
   container.replaceChildren(section);
 }
