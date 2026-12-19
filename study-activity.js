@@ -38,6 +38,85 @@ function studyActivityData(records,now=new Date(),weekCount=16){
   return {weeks,total,average:total/weekCount,activeDays:days.size,currentWeek:weeks.at(-1).total,bestWeek:Math.max(...weeks.map(w=>w.total)),undated,today};
 }
 function studyHeatLevel(count){return count===0?0:count<=2?1:count<=5?2:count<=9?3:4;}
+/* A geometria usa os mesmos totais do calendário. A curva cúbica tem
+   controles entre os dois valores, sem ultrapassar picos ou cruzar zero. */
+function weeklyTrendGeometry(weeks){
+  const width=480,height=184,left=40,right=16,top=14,bottom=32;
+  const baseline=height-bottom,plotWidth=width-left-right,plotHeight=baseline-top;
+  const peak=Math.max(0,...weeks.map(week=>week.total));
+  const target=Math.max(1,peak/4);
+  const magnitude=10**Math.floor(Math.log10(target));
+  const step=[1,2,5,10].map(n=>n*magnitude).find(n=>n>=target);
+  const max=4*step;
+  const points=weeks.map((week,i)=>({
+    x:left+plotWidth*i/Math.max(1,weeks.length-1),
+    y:baseline-plotHeight*week.total/max,
+    count:week.total,start:week.cells[0].key,end:week.cells.at(-1).key
+  }));
+  let line=points.length?'M '+points[0].x+' '+points[0].y:'';
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],mid=(a.x+b.x)/2;
+    line+=' C '+mid+' '+a.y+' '+mid+' '+b.y+' '+b.x+' '+b.y;
+  }
+  const area=points.length?line+' L '+points.at(-1).x+' '+baseline+' L '+points[0].x+' '+baseline+' Z':'';
+  return {width,height,left,right,top,baseline,plotHeight,step,max,points,line,area};
+}
+function renderWeeklyTrend(data,create,shortDate,fullDate){
+  const g=weeklyTrendGeometry(data.weeks);
+  const chart=create('section','study-trend');
+  chart.setAttribute('aria-label','Evolução semanal');
+  const header=create('div','study-trend-head');
+  header.append(create('h4','','Evolução semanal'),create('span','study-muted','Pontos concluídos'));
+  chart.append(header);
+  const svgElement=(tag,attrs={},content)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));
+    if(content!==undefined)node.textContent=content;
+    return node;
+  };
+  const svg=svgElement('svg',{viewBox:'0 0 '+g.width+' '+g.height,class:'study-trend-svg',role:'group','aria-label':'Pontos concluídos por semana nas últimas '+data.weeks.length+' semanas'});
+  const defs=svgElement('defs');
+  const gradient=svgElement('linearGradient',{id:'study-weekly-wave-fill',x1:0,x2:0,y1:0,y2:1});
+  gradient.append(svgElement('stop',{offset:'0%','stop-color':'currentColor','stop-opacity':'.33'}),svgElement('stop',{offset:'100%','stop-color':'currentColor','stop-opacity':'.025'}));
+  defs.append(gradient);svg.append(defs);
+  for(let i=0;i<=4;i++){
+    const y=g.baseline-g.plotHeight*i/4;
+    svg.append(svgElement('line',{x1:g.left,x2:g.width-g.right,y1:y,y2:y,class:'study-trend-gridline'}));
+    svg.append(svgElement('text',{x:g.left-7,y:y+4,'text-anchor':'end',class:'study-trend-axis'},String(i*g.step)));
+  }
+  svg.append(svgElement('path',{d:g.area,fill:'url(#study-weekly-wave-fill)',class:'study-trend-area','aria-hidden':'true'}));
+  svg.append(svgElement('path',{d:g.line,class:'study-trend-line','aria-hidden':'true'}));
+  g.points.forEach((point,i)=>{
+    if(i===0||i===5||i===10||i===g.points.length-1){
+      svg.append(svgElement('text',{x:point.x,y:g.baseline+21,'text-anchor':i===0?'start':i===g.points.length-1?'end':'middle',class:'study-trend-axis'},shortDate(point.start)));
+    }
+  });
+  const detail=create('p','study-trend-detail');
+  detail.setAttribute('aria-live','polite');
+  const markers=[];
+  function select(i){
+    const point=g.points[i];
+    markers.forEach((marker,index)=>{marker.classList.toggle('is-selected',i===index);marker.setAttribute('aria-pressed',String(i===index));});
+    detail.textContent=fullDate(point.start)+' a '+fullDate(point.end)+' — '+point.count+(point.count===1?' ponto concluído':' pontos concluídos')+(i===g.points.length-1?' · semana atual (em andamento)':'');
+  }
+  g.points.forEach((point,i)=>{
+    const label=fullDate(point.start)+' a '+fullDate(point.end)+': '+point.count+' pontos'+(i===g.points.length-1?', semana atual em andamento':'');
+    const marker=svgElement('g',{role:'button',tabindex:0,'aria-label':label,'aria-pressed':'false',class:'study-trend-point'});
+    marker.append(svgElement('title',{},label),
+      svgElement('circle',{cx:point.x,cy:point.y,r:11,class:'study-trend-hit'}),
+      svgElement('circle',{cx:point.x,cy:point.y,r:3.5,class:'study-trend-dot'}));
+    marker.addEventListener('pointerenter',()=>select(i));
+    marker.addEventListener('focus',()=>select(i));
+    marker.addEventListener('click',()=>select(i));
+    marker.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();select(i);}
+    });
+    markers.push(marker);svg.append(marker);
+  });
+  chart.append(svg,detail);
+  select(g.points.length-1);
+  return chart;
+}
 function renderStudyActivity(container,records){
   const data=studyActivityData(records);
   const localNumber=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
@@ -54,6 +133,8 @@ function renderStudyActivity(container,records){
     const box=create('div','study-activity-metric');box.append(create('span','',label),create('strong','',value));metrics.append(box);
   }
   section.append(metrics);
+  const visuals=create('div','study-activity-visuals');
+  const calendar=create('div','study-activity-calendar');
   const scroll=create('div','study-heat-scroll');
   const grid=create('div','study-heat-grid');
   grid.style.setProperty('--weeks',String(data.weeks.length));
@@ -91,14 +172,16 @@ function renderStudyActivity(container,records){
   grid.append(create('span','study-heat-label','Total'));
   data.weeks.forEach(week=>grid.append(create('span','study-heat-total',week.total)));
   scroll.append(grid);
-  section.append(scroll);
+  calendar.append(scroll);
   const legend=create('div','study-heat-legend');
   legend.append(create('span','','Menos'));
   for(let level=0;level<5;level++){const swatch=create('i','study-heat-cell');swatch.dataset.level=String(level);swatch.title=['0','1–2','3–5','6–9','10+'][level]+' pontos';legend.append(swatch);}
   legend.append(create('span','','Mais'));
-  section.append(legend,detail);
+  calendar.append(legend,detail);
+  visuals.append(calendar,renderWeeklyTrend(data,create,shortDate,fullDate));
+  section.append(visuals);
   showDay(data.weeks.at(-1).cells.find(cell=>cell.key===data.today));
-  const caption='Cada quadrado representa um dia, organizado em 16 semanas. Selecione um dia para ver os pontos concluídos por matéria. A média inclui a semana atual.'+(data.undated?' '+data.undated+' marcações sem data ficam fora da contagem.':'');
+  const caption='Cada quadrado representa um dia, organizado em 16 semanas. Selecione um dia para ver os pontos concluídos por matéria. A curva mostra o total de pontos por semana. A média inclui a semana atual, que ainda pode estar em andamento.'+(data.undated?' '+data.undated+' marcações sem data ficam fora da contagem.':'');
   section.append(create('p','study-heat-caption',caption));
   container.replaceChildren(section);
 }
