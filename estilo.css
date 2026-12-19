@@ -425,3 +425,7 @@
 #install-dialog ul{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:7px}
 .install-features{border-top:1px solid var(--line);padding-top:10px}.install-features h3{font-size:.95rem;margin:6px 0}.install-yes,.install-no{font-weight:700;margin-right:5px}.install-yes{color:var(--teal)}.install-no{color:#b8483f}
 #install-app:disabled{opacity:.6;cursor:default}.install-menu-hint{margin:0;padding:0 12px 8px;color:var(--muted);font-size:.75rem}
+
+/* Daily calendar, 16 weekly columns. */
+.study-heat-grid{grid-template-columns:2.1rem repeat(var(--weeks),minmax(17px,1fr));gap:3px;min-width:calc(2.1rem + var(--weeks)*20px);max-width:435px}
+.study-heat-grid .study-heat-cell{aspect-ratio:1;height:auto;max-width:22px;justify-self:center}
