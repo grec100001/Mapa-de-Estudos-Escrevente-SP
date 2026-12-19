@@ -1,7 +1,7 @@
 {
-  "id": "./",
-  "name": "Mapa de Estudos — Escrevente",
-  "short_name": "Mapa Escrevente",
+  "id": "/Mapa-de-Estudos-Escrevente-SP/",
+  "name": "Mapa Escrevente — TJSP",
+  "short_name": "Escrevente TJSP",
   "description": "Mapa de estudos, marcações e desempenho.",
   "lang": "pt-BR",
   "start_url": "./",
