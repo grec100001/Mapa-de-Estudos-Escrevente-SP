@@ -1,6 +1,6 @@
 // Cache public application files only, scoped to this map. No auth responses, user data or remote APIs.
 const PREFIX="escrevente-offline-";
-const CACHE=PREFIX+'v4-welcome-style';
+const CACHE=PREFIX+'v5-wide';
 const BASE=new URL(self.registration.scope);
 const SHELL=new URL('index.html',BASE).href;
 const FILES=[
@@ -14,7 +14,7 @@ const FILES=[
   "studia-mapa.png",
   "tema.js",
   "install-app.js?v=1",
-  "estilo.css?v=daily16",
+  "estilo.css?v=wide1",
   "glass.css?v=1",
   "programa.js",
   "grade-inicial.js",
