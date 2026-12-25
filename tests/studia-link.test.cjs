@@ -37,7 +37,7 @@ test('special characters are serialized, escaped and bounded for the receiving a
 test('link rendering stays outside labels and the helper loads before the panel',()=>{
   const h=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),p=fs.readFileSync(path.join(root,'painel.js'),'utf8');
   assert.ok(h.indexOf('studia-link.js?v=1')<h.indexOf('painel.js?v=card1'));
-  for(const asset of ['studia-link.js?v=1','painel.js?v=card1','estilo.css?v=perfmenu1']){assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
+  for(const asset of ['studia-link.js?v=1','painel.js?v=card1','estilo.css?v=header-menu2']){assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
   assert.match(p,/<\/label>'\+studiaCardLink\(subject,group,item,part\)/);
   assert.match(p,/item\.fields\?point:/);
   assert.match(p,/if\(e\.target\.closest\('a\.tj-card-link'\)\)return/);

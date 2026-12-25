@@ -13,6 +13,8 @@
   function applyTheme(theme) {
     root.dataset.tema = theme;
     document.querySelector('meta[name="theme-color"]').content = theme === 'escuro' ? '#142426' : '#153d45';
+    const current = document.getElementById("current-theme");
+    if (current) current.textContent = theme === "escuro" ? "Escuro" : "Claro";
     const selected = document.querySelector('input[name="tema"][value="' + theme + '"]');
     if (selected) selected.checked = true;
   }
