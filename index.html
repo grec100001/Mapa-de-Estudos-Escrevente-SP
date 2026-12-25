@@ -9,9 +9,9 @@
 <link rel="manifest" href="./manifest.webmanifest?v=pwa-id2">
 <link rel="apple-touch-icon" href="./pwa-icon-192.png">
 <link rel="icon" href="./studia-mapa.png" type="image/png">
-<script src="./tema.js"></script>
+<script src="./tema.js?v=menu2"></script>
 <script defer src="./install-app.js?v=1"></script>
-<link rel="stylesheet" href="./estilo.css?v=perfmenu1">
+<link rel="stylesheet" href="./estilo.css?v=header-menu2">
 <link rel="stylesheet" href="./glass.css?v=1">
 <script defer src="./programa.js"></script><script defer src="./grade-inicial.js"></script><script defer src="./materiais.js?v=consulta1"></script><script defer src="./study-activity.js?v=wave1"></script><script defer src="./studia-link.js?v=1"></script><script defer src="./painel.js?v=card1"></script><script defer src="./reset-progress.js?v=1"></script>
 <script defer src="./edital.js?v=dicas1"></script>
@@ -22,11 +22,7 @@
 <header class="mast">
   <div class="wrap mast-inner">
     <div class="brand"><span class="brand-badge"><img src="./studia-mapa.png" width="48" height="48" alt=""></span><span>Mapa de Estudos</span></div>
-    <fieldset class="theme-picker">
-      <legend class="sr">Tema de aparência</legend>
-      <label><input class="sr" type="radio" name="tema" value="claro" checked><span><i data-icon="sun"></i>Claro</span></label>
-      <label><input class="sr" type="radio" name="tema" value="escuro"><span><i data-icon="moon"></i>Escuro</span></label>
-    </fieldset>
+
     <div class="afn-actions">
       <div class="afn-user">
         <button class="source" id="conta-afn" style="max-width:min(32vw,180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" hidden type="button" aria-haspopup="dialog">Login</button>
@@ -45,6 +41,14 @@
         <button id="install-app" type="button" aria-haspopup="dialog">Instalar aplicativo</button>
         <p class="install-menu-hint">Abra em uma janela própria.</p>
         <button id="reset-progress-open" type="button" aria-haspopup="dialog">Resetar progresso</button>
+        <details class="theme-menu">
+          <summary class="theme-menu-summary">Temas <span id="current-theme">Claro</span><i data-icon="down" aria-hidden="true"></i></summary>
+    <fieldset class="theme-picker">
+      <legend class="sr">Tema de aparência</legend>
+      <label><input class="sr" type="radio" name="tema" value="claro" checked><span><i data-icon="sun"></i>Claro</span></label>
+      <label><input class="sr" type="radio" name="tema" value="escuro"><span><i data-icon="moon"></i>Escuro</span></label>
+    </fieldset>
+        </details>
       </div>
     </details>
     </div>

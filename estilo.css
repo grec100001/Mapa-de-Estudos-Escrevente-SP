@@ -476,3 +476,22 @@
 }
 #performance-open{line-height:1.2;text-align:center}
 #performance-open .bar-icon{flex-shrink:0}
+
+/* Keep the account and Options aligned with the right edge of the content,
+   including when the brand wraps to its own line. */
+:root .mast .mast-inner > .afn-actions{margin-inline-start:auto;margin-inline-end:0;justify-content:flex-end;min-width:0}
+:root .mast .mast-inner > .afn-actions > .pdf-menu > .pdf-options{max-height:min(70dvh,540px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px){
+  :root .mast .mast-inner > .afn-actions{flex:1 1 100%;justify-content:flex-end}
+  :root .mast .mast-inner > .brand{flex:1 1 100%;justify-content:center}
+}
+
+/* Theme selector inside Opções, matching the AFN without adding palettes. */
+.pdf-options .theme-menu{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.pdf-options .theme-menu-summary{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:5px;font-size:.95rem;color:var(--ink);cursor:pointer}
+.pdf-options .theme-menu-summary:hover{background:var(--raised,#eef4ee)}
+.theme-menu-summary #current-theme{margin-left:auto;color:var(--muted);font-size:.8rem}
+.pdf-options .theme-menu:not([open]) .theme-menu-summary>i{transform:none}
+:root .mast-inner .pdf-options .theme-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 5px 5px;padding:4px;min-width:0}
+.mast-inner .pdf-options .theme-picker label{min-width:0}
+.mast-inner .pdf-options .theme-picker label>span{justify-content:center;padding:6px 5px;font-size:.8rem;white-space:nowrap}
